@@ -36,6 +36,6 @@ window.FLIGHT_LOG = {
     { d: "2026-11-16", from: "SEA", to: "SFO", air: "United", no: "UA 499", t: "7:00 AM → 9:19 AM" },
     { d: "2026-11-23", from: "SJC", to: "SEA", air: "Southwest", no: "WN 2150", t: "6:00 AM → 8:30 AM" },
     { d: "2026-12-01", from: "SEA", to: "SJC", air: "Delta", no: "DL 3736", t: "8:30 AM → 10:53 AM" },
-    { d: "2026-12-19", from: "SJC", to: "SEA", air: "Southwest", no: "WN 3914", t: "9:45 PM → 12:05 AM" },
+    { d: "2026-12-19", from: "SJC", to: "SEA", air: "Southwest", no: "WN 3914", t: "9:45 PM → 12:10 AM" },
   ],
 };
