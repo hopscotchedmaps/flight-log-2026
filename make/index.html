@@ -434,5 +434,18 @@ $("share").onclick = async () => {
 
 drawList(); update();
 </script>
+<script>
+/* Visit counter (GoatCounter, no cookies). Counts page opens only. Links that carry someone's flights (?a=…) are never counted,
+   and only the page path is sent, so names and flights stay in the visitor's browser. */
+if (!/[?&]a=/.test(location.search)) {
+  window.goatcounter = {
+    path: () => location.pathname,
+    referrer: r => r.startsWith(location.origin) ? "" : r,
+  };
+  const c = document.createElement("script");
+  c.async = true; c.src = "https://gc.zgo.at/count.js"; c.dataset.goatcounter = "https://roamfolio.goatcounter.com/count";
+  document.head.appendChild(c);
+}
+</script>
 </body>
 </html>
