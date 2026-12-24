@@ -10,7 +10,7 @@
     AS: () => LOGO_BASE + "AS-mark.svg", // official script + AIRLINES line
     F9: () => LOGO_BASE + "F9.svg",
     AA: () => LOGO_BASE + "AA.png",
-    UA: () => LOGO_BASE + "UA.png",
+    UA: () => LOGO_BASE + "UA.png?v=2", // the file has clear space around the logo, so it reads no bigger than the others
   };
   // Optical balance: share of the badge each logo may use (width, height). Wide wordmarks get less, Alaska/American more.
   window.LOGO_FIT = { DL: [.64, .6], UA: [.8, .6], WN: [.64, .6], F9: [.58, .62], AS: [.76, .84], AA: [.8, .8] };

@@ -11,7 +11,7 @@
 <script src="../pictures/us-states.js"></script>
 <script src="../pictures/world-countries.js"></script>
 <script>window.LOGO_BASE = "../pictures/logos-official/";</script>
-<script src="../pictures/logos.js?v=3"></script>
+<script src="../pictures/logos.js?v=4"></script>
 <script src="../make/data.js"></script>
 <script src="../years.js"></script>
 <style>
@@ -263,7 +263,7 @@ const loadYear = y => new Promise(res => {
       const enc = F.length && window.flEncode ? flEncode(answers(y)) : "";
       const is2026 = y === 2026;
       const log = is2026 ? "../" : `../${y}/`, story = is2026 ? "../story.html" : `../make/anim.html?a=${enc}`;
-      const pic = is2026 ? `<a class="btn amb" href="../pictures/final/2026-dec20-story.png?v=4" download="2026-flights-story.png">Story picture ⬇</a>` : enc ? `<a class="btn amb" href="../make/view.html?a=${enc}#story">Story picture</a>` : "";
+      const pic = is2026 ? `<a class="btn amb" href="../pictures/final/2026-dec20-story.png?v=5" download="2026-flights-story.png">Story picture ⬇</a>` : enc ? `<a class="btn amb" href="../make/view.html?a=${enc}#story">Story picture</a>` : "";
       return `<article class="year">
         <div class="yr"><b>${y}</b><span class="${up ? "live" : ""}">${status}</span></div>
         <p>${!F.length ? "Flights appear here after I land" : `${F.length} flight${F.length === 1 ? "" : "s"} · ${fmt(mi)} miles · ${new Set(F.map(f => f.air)).size} airline${new Set(F.map(f => f.air)).size === 1 ? "" : "s"}`}</p>
