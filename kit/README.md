@@ -37,4 +37,4 @@ See [`../pictures/final/2026-dec20-story.png`](../pictures/final/2026-dec20-stor
 
 ## A note on airline logos
 
-Delta, Southwest, Alaska, Frontier and American wordmarks used here come from Wikimedia Commons, where they are listed as public domain. Other logos (for example United's globe and American's flight symbol) are drawn look-alikes. Airline logos are trademarks: using them to show which airlines you flew in a personal, non-commercial post is generally fine, but don't sell anything with them or imply an airline endorses you. This is general information, not legal advice.
+Delta, Southwest, Alaska and Frontier wordmarks used here come from Wikimedia Commons, where they are listed as public domain (that covers copyright, not trademark). United and American are shown as plain text names. Airline logos are trademarks: using them to show which airlines you flew in a personal, non-commercial post is generally fine, but don't sell anything with them or imply an airline endorses you. This is general information, not legal advice.

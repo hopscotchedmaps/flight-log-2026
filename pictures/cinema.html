@@ -170,7 +170,7 @@ document.getElementById("pg").insertAdjacentHTML("beforeend", `
   let h = 0, bars = ""; for (const ch of "flightlog2026") h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   for (let i = 0; i < 60; i++) { h = (h * 1103515245 + 12345) >>> 0; bars += `<i style="display:inline-block;height:100%;margin-right:3px;background:#232323;width:${1 + (h >>> 28) % 4}px"></i>`; }
   document.getElementById("receipt").innerHTML = `
-    <h2>FLIGHT LOG</h2><div class="c">2026 · ITEMIZED · TINGYUN</div><div class="hr"></div>
+    <h2>FLIGHT LOG</h2><div class="c">2026 · ITEMIZED · REBECCA</div><div class="hr"></div>
     ${fl.map(f => `<div class="it"><span>${pad(f.m+1)}/${pad(f.d)}</span><span>${f.from}→${f.to}</span>${LOGO_PILL(f.air, 34, 156, "box-shadow:none;justify-self:end")}<span>${nf(f.mi)}</span></div>`).join("")}
     <div class="hr"></div><div class="tot"><span>TOTAL MI</span><span>${nf(TOTAL)}</span></div>
     <div class="sub" style="margin-top:6px"><span>FLIGHTS</span><span>${fl.length}</span></div><div class="sub"><span>AIRLINES</span><span>6</span></div><div class="sub"><span>AIRPORTS</span><span>4</span></div>
@@ -270,7 +270,7 @@ if (FX.has("t")) {
         <span>MILES<b style="display:block;font:400 26px 'Bebas Neue';color:#1d1d1f;letter-spacing:.02em">${nf(TOTAL)}</b></span>
         <span>AIRLINES<b style="display:block;font:400 26px 'Bebas Neue';color:#1d1d1f">6</b></span>
         <span>AIRPORTS<b style="display:block;font:400 26px 'Bebas Neue';color:#1d1d1f">4</b></span></div>
-      <div style="font-size:11px;letter-spacing:.14em;color:#8a7f6a">PASSENGER <b style="color:#1d1d1f">WU / TINGYUN</b></div>
+      <div style="font-size:11px;letter-spacing:.14em;color:#8a7f6a">PASSENGER <b style="color:#1d1d1f">WU / REBECCA</b></div>
     </div>
     <div style="background:#fbf8f1;border-radius:0 14px 14px 0;padding:16px 14px;display:grid;align-content:center">${bars}</div>
   </div>`);
