@@ -5,7 +5,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
 <script src="../pictures/us-states.js"></script>
 <script src="../pictures/world-countries.js"></script>
-<script src="../pictures/logos.js"></script>
+<script src="../pictures/logos.js?v=2"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -458,7 +458,7 @@ function renderList() {
       <div class="date"><small>${MONTHS[f.date.getMonth()].toUpperCase()}</small><b>${f.date.getDate()}</b></div>
       <div style="min-width:0">
         <div class="route">${badge(f.air)}${f.from} ${plane} ${f.to}</div>
-        <div class="meta">${f.air}${f.no ? ` · <code>${f.no}</code>` : ""}${f.t ? ` · ${f.t}` : ""} · ${fmt(f.mi)} mi</div>
+        <div class="meta">${f.air}${f.no ? ` · <code>${f.no}</code>` : ""}${f.t ? ` · ${f.t}` : ""} <span style="white-space:nowrap">· ${fmt(f.mi)} mi</span></div>
         ${f.note ? `<div class="note">${f.note}</div>` : ""}
       </div>
       <span class="badge ${f.up ? "up" : "flown"}">${f.up ? "Upcoming" : "Flown"}</span>

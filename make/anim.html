@@ -12,7 +12,7 @@ html.embed .frame { width: min(100vw, 100dvh * 9 / 16); box-shadow: none; }
 </style>
 <script>window.LOGO_BASE = "../pictures/logos-official/";</script>
 <title>My Flight Stories</title>
-<script src="../pictures/logos.js"></script>
+<script src="../pictures/logos.js?v=2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
 <script src="../pictures/world-countries.js"></script>
@@ -302,7 +302,7 @@ TRIPS.forEach((trip, ti) => {
       <div class="card" style="transition-delay:${200 + j * 120}ms">
         ${badge(f.air)}
         <div><div class="route">${f.from} → ${f.to}</div>
-          <div class="meta">${f.air}${f.no ? " · " + f.no : ""} · ${fmt(f.mi)} mi</div>
+          <div class="meta">${f.air}${f.no ? " · " + f.no : ""} <span style="white-space:nowrap">· ${fmt(f.mi)} mi</span></div>
           <span class="stamp ${f.up ? "up" : "flown"}">${f.up ? "Coming up" : "Flown"}</span></div>
         <div class="when">${MON[f.date.getMonth()].toUpperCase()}<b>${f.date.getDate()}</b>${(f.t || "").split(" → ")[0]}</div>
       </div>`).join("")}${fl.length > shown.length ? `<div class="meta" style="text-align:center">+ ${fl.length - shown.length} more this month</div>` : ""}
