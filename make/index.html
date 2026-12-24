@@ -67,6 +67,11 @@ input[type=date], input[type=time] { min-height: 46px; }
 .sty { display: grid; gap: 6px; padding: 0; border: 0; background: none; cursor: pointer; font: 600 13px var(--body); color: var(--ink); text-align: center; }
 .sty .sw { position: relative; aspect-ratio: 9 / 16; border-radius: 10px; overflow: hidden; box-shadow: 0 0 0 1.5px var(--line); transition: transform .15s, box-shadow .15s; }
 .sty .sw i { position: absolute; display: block; border-radius: 3px; }
+.sty .chips, .sty .stamps, .sty .lines { position: absolute; display: grid; }
+.sty .chips { left: 13%; right: 13%; top: 41.5%; height: 2%; grid-template-columns: repeat(3, 1fr); gap: 6%; } .sty .chips b { border-radius: 9px; }
+.sty .stamps { left: 11%; width: 40%; top: 56%; height: 34%; grid-template-columns: 1fr 1fr; gap: 8% 14%; } .sty .stamps b { border: 1.5px solid; opacity: .75; }
+.sty .lines { left: 65%; width: 24%; top: 59%; height: 29%; align-content: space-between; } .sty .lines b { height: 2px; background: rgba(30,35,50,.4); } .sty .lines b:last-child { height: 6px; background: repeating-linear-gradient(90deg, #222 0 1px, transparent 1px 3px); }
+.sty .sw em { position: absolute; left: 50%; bottom: 3%; transform: translateX(-50%); font: 700 11px/1 var(--body); color: #1d2b4a; background: var(--amber); padding: 4px 9px; border-radius: 99px; }
 .sty:hover .sw { transform: translateY(-2px); }
 .sty[aria-checked="true"] .sw { box-shadow: 0 0 0 3px var(--amber); }
 .sty[aria-checked="true"] span { color: var(--amber-ink); }
@@ -239,8 +244,14 @@ const SAMPLE = { year: 2026, name: "Rebecca Wu", flights: [
 ].map(([d, from, to, air, no, dep, arr]) => ({ d, from, to, air, no, dep, arr })) };
 
 let S = { year: new Date().getFullYear(), name: "", style: "americana", flights: [] }, editing = -1;
-// the five Story looks: name, page background, card color, accent (drawn as mini thumbnails)
+// Story looks: id, name, page background, card color, accent, extras for the mini preview
+// (extras: r = corner radius, b = border, pp/rc = passport and receipt color, tk = ticket color, sq = square title bars)
 const STYLES = [
+  ["pop", "Pop!", "radial-gradient(rgba(0,0,0,.14) 1px, transparent 1.4px) 0 0/7px 7px, #ffd60a", "#ffffff", "#ff3d8b", { isNew: 1, r: 0, b: "2px solid #111", sh: "3px 3px 0 #111", pp: "#ff9fc6", tk: "#b9f53d", ink: "#111", map: "#8fe3ff" }],
+  ["bento", "Bento", "#ecedf4", "#ffffff", "#14142b", { isNew: 1, r: 9, pp: "#ffd9c7", rc: "#d5f7e3", tk: "#4b4bff", ink: "#14142b", map: "#dfe7ff" }],
+  ["holo", "Holographic", "radial-gradient(circle at 12% 6%, #ff9fe0 0, transparent 40%), radial-gradient(circle at 92% 14%, #86d0ff 0, transparent 44%), radial-gradient(circle at 8% 52%, #8ff5e0 0, transparent 38%), radial-gradient(circle at 96% 58%, #ffc68f 0, transparent 36%), radial-gradient(circle at 40% 98%, #9a86ff 0, transparent 48%), #d6c3ff", "rgba(255,255,255,.8)", "linear-gradient(90deg, #7a4dff, #ff5fc4)", { isNew: 1, r: 8, b: "1px solid #fff", pp: "rgba(255,255,255,.8)", rc: "rgba(255,255,255,.88)", tk: "#ead9ff", ink: "#2b1c66", map: "#dcebff" }],
+  ["arcade", "Arcade", "linear-gradient(180deg, #3fb4ff 0 25%, #5cc3ff 25% 50%, #7fd2ff 50% 75%, #a5e2ff 75% 92%, #5cc04a 92% 94%, #7a4a2b 94%)", "#ffffff", "#ffd23f", { isNew: 1, r: 0, b: "2px solid #1c1a3d", pp: "#fff3c4", tk: "#ff6b6b", ink: "#ffffff", map: "#b6ec83" }],
+  ["party", "Party", "radial-gradient(circle at 96% 3%, #ff6b4a 0 19%, transparent 19.5%), radial-gradient(circle at 0% 20%, #ffc93c 0 17%, transparent 17.5%), radial-gradient(circle at 100% 54%, #7b5cff 0 13%, transparent 13.5%), radial-gradient(circle at 0% 52%, #15b8a6 0 11%, transparent 11.5%), #fff1de", "#ffffff", "#ff6b4a", { isNew: 1, r: 8, b: "2px solid #fff", pp: "#e6dcff", tk: "#7b5cff", ink: "#2d1b69", map: "#c9f1ee" }],
   ["americana", "Americana", "repeating-linear-gradient(90deg, rgba(255,255,255,.07) 0 2px, transparent 2px 6px), #5d7896", "#ffffff", "#9e2a2b"],
   ["scrapbook", "Scrapbook", "radial-gradient(rgba(0,0,0,.08) 1px, transparent 1.5px) 0 0/6px 6px, #eceef1", "#ffffff", "#ffd36b"],
   ["night", "Night flight", "radial-gradient(ellipse at 50% 0%, #26396a, #0b1226 70%)", "#1a2539", "#e8a33a"],
@@ -277,10 +288,23 @@ setDateRange();
 
 /* ---------- style ---------- */
 function drawStyles() {
-  $("styles").innerHTML = STYLES.map(([id, name, wall, card, acc]) => `<button class="sty" type="button" role="radio" aria-checked="${(S.style || "americana") === id}" data-style="${id}">
-    <span class="sw" style="background:${wall}"><i style="left:10%;top:6%;width:46%;height:6%;background:${acc}"></i><i style="left:8%;top:17%;width:84%;height:30%;background:${card};box-shadow:0 2px 4px rgba(0,0,0,.15)"></i>
-      <i style="left:6%;top:52%;width:50%;height:42%;background:${id === "night" ? "#e6e8ef" : "#e9eef0"};box-shadow:0 2px 4px rgba(0,0,0,.15)"></i><i style="left:60%;top:54%;width:34%;height:40%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.15)"></i></span>
-    <span>${name}</span></button>`).join("");
+  $("styles").innerHTML = STYLES.map(([id, name, wall, card, acc, x = {}]) => {
+    const box = (l, tp, w, h, bg, extra = "") => `<i style="left:${l}%;top:${tp}%;width:${w}%;height:${h}%;background:${bg};border-radius:${x.r ?? 3}px;border:${x.b || 0};box-shadow:${x.sh || "0 2px 4px rgba(0,0,0,.15)"};${extra}"></i>`;
+    const dark = ["night", "neon", "blueprint"].includes(id), map = x.map || (dark ? "rgba(255,255,255,.1)" : "#d5e2ea"), line = dark ? "#fff" : "#1d2b4a";
+    const inks = ["#6b2fa0", "#b3202a", "#1d6b3a", "#1f4fa3", "#b8641a", "#0e7c86"];
+    return `<button class="sty" type="button" role="radio" aria-checked="${(S.style || "americana") === id}" data-style="${id}">
+    <span class="sw" style="background:${wall}">
+      ${x.ink ? `<i style="left:9%;top:4%;width:44%;height:4%;background:${x.ink};border-radius:${x.r ? 9 : 0}px"></i>` : ""}<i style="left:9%;top:${x.ink ? 10 : 6}%;width:${x.ink ? 34 : 46}%;height:${x.ink ? 4.5 : 6}%;background:${acc};border-radius:${x.r ? 9 : x.ink ? 0 : 3}px"></i>
+      ${box(8, 17, 84, 31, card)}
+      <svg viewBox="0 0 84 40" preserveAspectRatio="none" style="position:absolute;left:11%;top:18.7%;width:78%;height:20%"><rect width="84" height="40" rx="${Math.min(4, x.r ?? 2)}" fill="${map}"/><path d="M20 8 Q10 18 18 28 M20 8 Q28 18 18 28" fill="none" stroke="#e3132c" stroke-width="1.6"/><path d="M18 28 Q40 12 66 32" fill="none" stroke="#0078d2" stroke-width="1.6"/><g fill="${line}"><circle cx="20" cy="8" r="2.2"/><circle cx="18" cy="28" r="2.2"/><circle cx="66" cy="32" r="2.2"/></g></svg>
+      <span class="chips">${["#e3132c", "#f5a800", "#1fa0c0"].map(c => `<b style="background:${c}"></b>`).join("")}</span>
+      ${box(6, 52, 50, 42, x.pp || (id === "night" ? "#e6e8ef" : "#e9eef0"))}
+      <span class="stamps">${inks.map((c, k) => `<b style="border-color:${c};border-radius:${k % 3 === 1 ? 2 : 50}${k % 3 === 1 ? "px" : "%"};transform:rotate(${x.r === undefined || x.r === 0 ? (k * 47) % 30 - 15 : 0}deg)"></b>`).join("")}</span>
+      ${box(60, 54, 34, 40, x.rc || "#fff")}
+      <span class="lines">${"<b></b>".repeat(7)}</span>
+      ${x.tk ? box(62, 6, 31, 13, x.tk, "transform:rotate(5deg)") : ""}
+      ${x.isNew ? `<em>New</em>` : ""}</span>
+    <span>${name}</span></button>`; }).join("");
 }
 $("styles").addEventListener("click", e => { const b = e.target.closest("[data-style]"); if (!b) return; S.style = b.dataset.style; drawStyles(); tab(false); update(); });
 drawStyles();

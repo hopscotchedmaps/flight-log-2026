@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>My Flight Story</title>
-<link rel="stylesheet" crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Bebas+Neue&family=Anton&family=Inter+Tight:wght@500;700;800&family=Special+Elite&family=IBM+Plex+Mono:wght@400;500;700&family=Big+Shoulders+Display:wght@700;900&family=Shrikhand&family=Playfair+Display:ital,wght@0,900;1,700&display=swap">
+<link rel="stylesheet" crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Bebas+Neue&family=Anton&family=Inter+Tight:wght@500;700;800&family=Special+Elite&family=IBM+Plex+Mono:wght@400;500;700&family=Big+Shoulders+Display:wght@700;900&family=Shrikhand&family=Playfair+Display:ital,wght@0,900;1,700&family=Unbounded:wght@500;800&family=Silkscreen:wght@400;700&family=Bricolage+Grotesque:wght@600;800&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
 <script src="../pictures/world-countries.js"></script>
@@ -137,14 +137,85 @@ const THEMES = {
       h1 span { font-family: 'Big Shoulders Display', sans-serif; font-size: .6em; }
       .mapcard { box-shadow: 0 0 0 2px rgba(255,255,255,.55), 0 18px 34px rgba(0,0,0,.3) !important; }`,
     vars: { wall: "linear-gradient(rgba(255,255,255,.09) 1px, transparent 1px) 0 0/40px 40px, linear-gradient(90deg, rgba(255,255,255,.09) 1px, transparent 1px) 0 0/40px 40px, #1d4a85", title: "#ffffff", hl: "#ffffff", hlInk: "#1d4a85", tape1: "rgba(255,255,255,.35)", tape2: "rgba(255,255,255,.25)", pp: "#eaf1fa", rc: "#f5f8fd", card: "#24548f", legendInk: "#ffffff", eyeBg: "#ffffff", eyeInk: "#1d4a85" } },
+  // ---- modern looks: these change shapes and type, not just colors ----
+  pop: { ...MAPLIGHT, water: "#8fe3ff", land: "#ffffff", land2: "#f1f1ee", coast: "#111111", state: "#cfcfcb", label: "#111111", dotFill: "#ffd60a", dotStroke: "#111111", contrail: "transparent", plane: "transparent", noTape: true, font: "Inter Tight",
+    css: `h1 { font: 400 88px/1 'Anton', sans-serif; text-transform: uppercase; letter-spacing: .005em; top: 34px; }
+      h1 span { font: 400 46px/1 'Anton', sans-serif; margin: 12px 0 0 40px; padding: 8px 18px; border: 6px solid #111; border-radius: 0; box-shadow: 9px 9px 0 #111; }
+      h1 small { border-radius: 0; box-shadow: none; }
+      .mapcard { border: 6px solid #111; box-shadow: 14px 14px 0 #111; padding: 12px 12px 0; }
+      .mapcard svg { border: 4px solid #111; border-radius: 0; }
+      .legend div { font: 800 28px 'Inter Tight'; }
+      .passport, .receipt { border: 6px solid #111; border-radius: 0; box-shadow: 12px 12px 0 #111; }
+      .passport { background: #ff9fc6; } .st { margin-left: -8px; } .receipt { padding: 30px 24px; } .receipt::after { display: none; }
+      .passport .hd, .passport .no { color: #111; font-family: 'Inter Tight'; font-weight: 800; }
+      .st { opacity: 1; } .ticket { filter: drop-shadow(9px 9px 0 #111) !important; } .ticket > div { background: #b9f53d !important; border-radius: 0 !important; border-color: #111 !important; } .ticket * { color: #111 !important; }
+      .shield { display: none; }`,
+    vars: { wall: "radial-gradient(rgba(0,0,0,.13) 4px, transparent 4.6px) 0 0/30px 30px, #ffd60a", title: "#111111", hl: "#ff3d8b", hlInk: "#ffffff", pp: "#ff9fc6", rc: "#ffffff", eyeBg: "#111111", eyeInk: "#ffd60a", legendInk: "#111111" } },
+  bento: { ...MAPLIGHT, water: "#dfe7ff", land: "#ffffff", land2: "#f3f4fa", coast: "#bccaf5", state: "#dde2f2", label: "#14142b", dotStroke: "#4b4bff", contrail: "transparent", plane: "transparent", noTape: true, flat: true, font: "Unbounded",
+    css: `h1 { font: 800 62px/1.05 'Unbounded', sans-serif; letter-spacing: -.04em; transform: none; top: 48px; left: 48px; }
+      h1 span { display: block; width: max-content; margin: 12px 0 0; padding: 12px 24px 14px; border-radius: 999px; font: 800 40px/1 'Unbounded', sans-serif; letter-spacing: -.03em; transform: none; }
+      h1 small { transform: none; box-shadow: none; margin: 0 0 18px; font-size: 19px; letter-spacing: .1em; }
+      .passport .hd, .passport .no { display: none; } .st { margin: -40px 0 0 -10px; } .receipt .logo { background: transparent !important; } .ticket > div:first-child > div:last-child { display: none; }
+      .mapcard { border-radius: 44px; top: 276px; } .mapcard svg { border-radius: 30px; } .legend div { font: 500 24px 'Unbounded', sans-serif; }
+      .passport { background: #ffd9c7; border: 0 !important; border-radius: 44px; top: 996px; left: 40px; height: 884px; }
+      .passport .hd, .passport .no { font-family: 'Unbounded'; font-size: 18px; letter-spacing: .1em; color: #a24a24; } .passport .no { bottom: 14px; }
+      .receipt { border-radius: 44px; top: 996px; left: 620px; width: 420px; height: 884px; padding: 34px 24px; } .receipt::after { display: none; }
+      .receipt h2 { font: 800 30px/1.1 'Unbounded', sans-serif; letter-spacing: -.02em; }
+      .ticket, .st { transform: none !important; } .ticket { filter: none !important; top: 40px !important; left: 690px !important; height: 216px !important; border-radius: 36px; overflow: hidden; }
+      .ticket > div { background: #4b4bff !important; border-color: rgba(255,255,255,.5) !important; border-radius: 0 !important; height: 216px; padding: 22px 18px 20px 26px !important; } .ticket > div + div { padding: 20px 16px !important; } .ticket * { color: #fff !important; } .ticket i { background: #fff !important; }
+      .shield { display: none; }`,
+    vars: { wall: "#ecedf4", title: "#14142b", hl: "#14142b", hlInk: "#ffffff", pp: "#ffd9c7", rc: "#d5f7e3", card: "#ffffff", eyeBg: "#ffffff", eyeInk: "#4b4bff", legendInk: "#14142b" } },
+  holo: { ...MAPLIGHT, water: "#dcebff", land: "#ffffff", land2: "#f3efff", coast: "#bfb4f0", state: "#ddd6fa", label: "#2b1c66", dotStroke: "#7a4dff", contrail: "rgba(255,255,255,.9)", plane: "#ffffff", noTape: true, flat: true, shadow: "0 24px 60px rgba(90,50,180,.28)", font: "Unbounded",
+    css: `h1 { font: 800 62px/1.05 'Unbounded', sans-serif; letter-spacing: -.04em; transform: none; top: 50px; }
+      h1 span { display: block; width: max-content; margin: 14px 0 0; padding: 13px 26px 15px; border-radius: 999px; font: 800 40px/1 'Unbounded', sans-serif; transform: none; background: linear-gradient(90deg, #7a4dff, #ff5fc4 60%, #ffa14d); }
+      h1 small { transform: none; margin: 0 0 18px; font-size: 19px; letter-spacing: .1em; }
+      .passport .hd, .passport .no { display: none; } .st { margin: -40px 0 0 -10px; } .receipt .logo { background: transparent !important; }
+      .mapcard, .passport, .receipt { border: 3px solid #fff !important; border-radius: 40px; } .st { transform: none !important; }
+      .mapcard { background: rgba(255,255,255,.78); padding: 15px 15px 0; } .mapcard svg { border-radius: 28px; } .legend div { font: 500 24px 'Unbounded', sans-serif; }
+      .passport { top: 996px; left: 40px; height: 884px; background: linear-gradient(150deg, rgba(255,255,255,.92), rgba(231,246,255,.85) 45%, rgba(255,232,248,.9)); }
+      .passport .hd, .passport .no { font-family: 'Unbounded'; font-size: 18px; letter-spacing: .1em; color: #7a4dff; } .passport .no { bottom: 12px; }
+      .receipt { top: 996px; left: 620px; width: 420px; height: 884px; padding: 32px 21px; background: rgba(255,255,255,.88); } .receipt::after { display: none; }
+      .receipt h2 { font: 800 30px/1.1 'Unbounded', sans-serif; letter-spacing: -.02em; }
+      .ticket { transform: rotate(4deg) !important; top: 60px !important; left: 694px !important; } .ticket > div { background: linear-gradient(120deg, #d9f8ff, #ead9ff 50%, #ffdcef) !important; } .ticket > div + div { background: #ffdcef !important; }
+      .shield { display: none; }`,
+    vars: { wall: "radial-gradient(circle at 12% 6%, #ff9fe0 0, transparent 38%), radial-gradient(circle at 92% 14%, #86d0ff 0, transparent 42%), radial-gradient(circle at 8% 52%, #8ff5e0 0, transparent 36%), radial-gradient(circle at 96% 58%, #ffc68f 0, transparent 34%), radial-gradient(circle at 40% 98%, #9a86ff 0, transparent 46%), #d6c3ff", title: "#2b1c66", hl: "#7a4dff", hlInk: "#ffffff", pp: "#ffffff", rc: "#ffffff", eyeInk: "#7a4dff", legendInk: "#2b1c66" } },
+  arcade: { ...MAPLIGHT, water: "#7fd6ff", land: "#b6ec83", land2: "#97d968", coast: "#3f9440", state: "#8ecf5f", label: "#1c1a3d", dotFill: "#ffd23f", dotStroke: "#1c1a3d", contrail: "transparent", plane: "transparent", noTape: true, flat: true, font: "Silkscreen",
+    deco: () => { const cloud = (x, y, s) => `<svg style="position:absolute;left:${x}px;top:${y}px;width:${s}px" viewBox="0 0 16 7" shape-rendering="crispEdges"><path d="M4 1h3v-1h4v1h2v2h2v3h-15v-3h2v-1h2z" fill="#fff"/></svg>`;
+      const coin = (x, y) => `<svg style="position:absolute;left:${x}px;top:${y}px;width:44px" viewBox="0 0 8 8" shape-rendering="crispEdges"><path d="M2 0h4v1h1v1h1v4h-1v1h-1v1h-4v-1h-1v-1h-1v-4h1v-1h1z" fill="#1c1a3d"/><path d="M2 1h4v1h1v4h-1v1h-4v-1h-1v-4h1z" fill="#ffd23f"/><path d="M3 2h1v4h-1z" fill="#fff"/></svg>`;
+      return cloud(470, 14, 190) + cloud(-50, 226, 200) + cloud(930, 254, 210) + [0, 1, 2].map(i => coin(492 + i * 54, 184)).join("") + `<div style="position:absolute;left:0;right:0;bottom:0;height:120px;background:repeating-linear-gradient(90deg, #7a4a2b 0 40px, #8b5735 40px 80px);border-top:26px solid #5cc04a"></div>`; },
+    css: `h1 { font: 700 60px/1.05 'Silkscreen', monospace; letter-spacing: -.05em; transform: none; top: 44px; left: 44px; text-shadow: 5px 5px 0 #1c1a3d; text-transform: uppercase; }
+      h1 span { display: block; width: max-content; margin: 14px 0 0; padding: 8px 18px 12px; border: 6px solid #1c1a3d; border-radius: 0; font: 700 40px/1 'Silkscreen', monospace; letter-spacing: -.04em; transform: none; text-shadow: none; }
+      h1 small { transform: none; border-radius: 0; box-shadow: none; text-shadow: none; letter-spacing: .12em; margin: 0 0 14px; font: 400 21px/1 'Silkscreen', monospace; }
+      .passport .hd, .passport .no { display: none; } .st { margin: -46px 0 0 -12px; } .receipt .logo { background: transparent !important; } .ticket > div:first-child > div:last-child { display: none; }
+      .mapcard, .passport, .receipt { border: 8px solid #1c1a3d !important; border-radius: 0; }
+      .mapcard { padding: 10px 10px 0; top: 276px; } .mapcard svg { border-radius: 0; } .legend div { font: 700 28px 'Silkscreen', monospace; }
+      .passport { top: 992px; left: 40px; height: 880px; background: #fff3c4; } .passport .hd, .passport .no { font: 700 20px 'Silkscreen', monospace; letter-spacing: .1em; color: #1c1a3d; } .passport .no { bottom: 6px; }
+      .st { opacity: 1; } .st b { font: 700 42px/1.1 'Silkscreen', monospace; letter-spacing: -.04em; } .st small { font: 400 14px/1.25 'Silkscreen', monospace; letter-spacing: 0; }
+      .receipt { top: 992px; left: 620px; width: 420px; height: 880px; padding: 28px 16px; } .receipt::after { display: none; } .receipt h2 { font: 700 36px/1 'Silkscreen', monospace; letter-spacing: -.03em; } .receipt .tot { font: 700 27px 'Silkscreen', monospace; }
+      .ticket { transform: none !important; filter: none !important; top: 40px !important; left: 692px !important; width: 348px !important; height: 214px !important; border: 8px solid #1c1a3d; } .ticket > div { background: #ff6b6b !important; border-radius: 0 !important; border-color: #1c1a3d !important; padding: 12px 14px !important; height: 198px; overflow: hidden; } .ticket * { color: #fff !important; } .ticket i { background: #1c1a3d !important; }
+      .shield { display: none; }`,
+    vars: { wall: "linear-gradient(180deg, #3fb4ff 0 25%, #5cc3ff 25% 50%, #7fd2ff 50% 75%, #a5e2ff 75%)", title: "#ffffff", hl: "#ffd23f", hlInk: "#1c1a3d", pp: "#fff3c4", rc: "#ffffff", eyeBg: "#1c1a3d", eyeInk: "#7dff9b", legendInk: "#1c1a3d" } },
+  party: { ...MAPLIGHT, water: "#c9f1ee", land: "#ffffff", land2: "#fff3e3", coast: "#8fd8d2", state: "#dfe9e4", label: "#2d1b69", dotFill: "#ff6b4a", dotStroke: "#ffffff", contrail: "transparent", plane: "transparent", noTape: true, font: "Bricolage Grotesque",
+    deco: () => `<svg style="position:absolute;inset:0" width="1080" height="1920" viewBox="0 0 1080 1920"><circle cx="1010" cy="70" r="190" fill="#ff6b4a"/><path d="M-60 180 Q120 60 210 240 T180 520 Q0 600 -60 480Z" fill="#ffc93c"/><path d="M1100 850 Q900 880 930 1060 T1110 1240Z" fill="#7b5cff"/><circle cx="20" cy="1000" r="130" fill="#15b8a6"/><path d="M440 1930 Q470 1760 640 1800 T860 1930Z" fill="#ff8fc7"/>
+      <path d="M560 40 q22 -34 44 0 t44 0 t44 0" fill="none" stroke="#7b5cff" stroke-width="11" stroke-linecap="round"/>${Array.from({ length: 46 }, (_, i) => { const x = (i * 233 + 41) % 1060, y = (i * 421 + 83) % 1900, c = ["#ff6b4a", "#15b8a6", "#7b5cff", "#ffc93c", "#ff8fc7"][i % 5]; return i % 3 ? `<rect x="${x}" y="${y}" width="26" height="10" rx="5" fill="${c}" transform="rotate(${(i * 47) % 180} ${x} ${y})"/>` : `<circle cx="${x}" cy="${y}" r="8" fill="${c}"/>`; }).join("")}</svg>`,
+    css: `h1 { font: 800 84px/.95 'Bricolage Grotesque', sans-serif; letter-spacing: -.05em; top: 30px; }
+      h1 span { font: 800 48px/1 'Bricolage Grotesque', sans-serif; letter-spacing: -.04em; margin: 10px 0 0 50px; padding: 8px 24px 12px; border-radius: 999px; border: 7px solid #fff; box-shadow: 0 10px 20px rgba(45,27,105,.2); }
+      .mapcard, .passport, .receipt { border: 10px solid #fff; border-radius: 40px; box-shadow: 0 16px 34px rgba(45,27,105,.24); }
+      .mapcard { padding: 8px 8px 0; } .mapcard svg { border-radius: 28px; } .legend div { font: 800 32px 'Bricolage Grotesque', sans-serif; }
+      .passport { background: #e6dcff; } .passport .hd, .passport .no { font: 800 24px 'Bricolage Grotesque', sans-serif; letter-spacing: .08em; color: #7b5cff; } .st { opacity: 1; margin: -4px 0 0 -10px; }
+      .receipt { padding: 26px 20px; } .receipt::after { display: none; } .receipt h2 { font: 800 42px/1 'Bricolage Grotesque', sans-serif; letter-spacing: -.03em; }
+      .ticket > div { background: #7b5cff !important; border-color: rgba(255,255,255,.6) !important; } .ticket > div:first-child { border-radius: 30px 0 0 30px !important; padding-left: 26px !important; } .ticket > div + div { border-radius: 0 30px 30px 0 !important; } .ticket * { color: #fff !important; } .ticket i { background: #fff !important; }
+      .shield { display: none; }`,
+    vars: { wall: "#fff1de", title: "#2d1b69", hl: "#ff6b4a", hlInk: "#ffffff", pp: "#e6dcff", rc: "#ffffff", eyeBg: "#2d1b69", eyeInk: "#ffffff", legendInk: "#2d1b69" } },
 };
 const T = THEMES[(S && S.style) || "americana"] || THEMES.americana;
 { const pg = document.getElementById("pg").style; Object.entries(T.vars).forEach(([k, v]) => pg.setProperty("--" + k, v)); }
 { const css = document.createElement("style");
   css.textContent = (T.css || "")
     + (T.noTape ? ".tape, .pin { display: none; }" : "")
-    + (T.flat ? ".mapcard, .passport, .receipt { transform: none !important; box-shadow: 0 1px 0 rgba(0,0,0,.06), 0 10px 24px rgba(0,0,0,.06) !important; } .passport { border: 1px solid #e3e3de; }" : "");
+    + (T.flat ? `.mapcard, .passport, .receipt { transform: none !important; box-shadow: ${T.shadow || "0 1px 0 rgba(0,0,0,.06), 0 10px 24px rgba(0,0,0,.06)"} !important; } .passport { border: 1px solid #e3e3de; }` : "");
   document.head.appendChild(css); }
+if (T.deco) document.getElementById("pg").insertAdjacentHTML("afterbegin", `<div style="position:absolute;inset:0;overflow:hidden">${T.deco()}</div>`);
 if (T.petals) document.getElementById("pg").insertAdjacentHTML("afterbegin", `<div style="position:absolute;inset:0">${Array.from({ length: 34 }, (_, i) => { const x = (i * 211 + 37) % 1060, y = (i * 389 + 61) % 1900, w = 14 + (i * 7) % 16, r = (i * 53) % 180; return `<i style="position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${w * .62}px;border-radius:70% 0 70% 0;background:${i % 3 ? "#f7a9bd" : "#ffffff"};opacity:${.45 + (i % 4) * .12};transform:rotate(${r}deg)"></i>`; }).join("")}</div>`);
 if (T.stars) document.getElementById("pg").insertAdjacentHTML("afterbegin", `<div style="position:absolute;inset:0">${Array.from({ length: 70 }, (_, i) => { const x = (i * 197 + 53) % 1080, y = (i * 331 + 97) % 1920, r = 1 + (i * 7) % 3; return `<i style="position:absolute;left:${x}px;top:${y}px;width:${r}px;height:${r}px;border-radius:50%;background:#fff;opacity:${.25 + (i % 5) * .12}"></i>`; }).join("")}</div>`);
 const YEAR = LOG.year, AP = LOG.airports;
