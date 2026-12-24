@@ -181,6 +181,17 @@
   window.FL_AIRLINES = L;
 
   const t12 = s => { const [h, m] = s.split(":").map(Number); return `${(h % 12) || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`; };
+  // Which day does a flight land, compared with the day it left? Uses the distance and both time zones, so a 3 PM landing in Tokyo
+  // after an 11 AM departure from San Francisco is the next day, and a flight back over the Pacific can land "earlier" the same day.
+  // Returns { plus: -1 | 0 | 1 | 2, mins: rough time in the air } or null without both times. f.plus (picked by hand) always wins.
+  const hm = s => { const m = /^(\d{1,2}):(\d{2})$/.exec(s || ""); return m ? +m[1] * 60 + +m[2] : null; };
+  window.flLanding = f => {
+    const a = A[f.from], b = A[f.to], dep = hm(f.dep), arr = hm(f.arr); if (!a || !b || dep === null || arr === null) return null;
+    const r = Math.PI / 180, h = Math.sin((b[1] - a[1]) * r / 2) ** 2 + Math.cos(a[1] * r) * Math.cos(b[1] * r) * Math.sin((b[2] - a[2]) * r / 2) ** 2, mi = 7917.6 * Math.asin(Math.sqrt(h));
+    const usual = 40 + mi / 500 * 60, air = p => arr + p * 1440 - dep + (b[3] - a[3]) * 60; // minutes in the air if it lands p days later
+    const auto = [0, 1, -1, 2].reduce((x, p) => Math.abs(air(p) - usual) < Math.abs(air(x) - usual) - 1 ? p : x, 0), plus = Number.isInteger(f.plus) ? f.plus : auto;
+    return { plus, auto, mins: air(plus), usual };
+  };
   // answers -> the FLIGHT_LOG object the yearly page reads
   window.buildFlightLog = S => {
     const flights = (S.flights || []).filter(f => A[f.from] && A[f.to] && f.d);
@@ -200,6 +211,7 @@
         const o = { d: f.d, from: f.from, to: f.to, air: f.air || "Airline" };
         if (f.no) o.no = f.no;
         if (f.dep) o.t = t12(f.dep) + (f.arr ? " → " + t12(f.arr) : "");
+        const day = flLanding(f); if (day) o.plus = day.plus;
         return o;
       }),
     };
@@ -208,11 +220,11 @@
   // Compact form ("1" + URL-safe base64 of arrays) keeps share links short; older links (plain base64 JSON) still open.
   const b64 = t => btoa(unescape(encodeURIComponent(t))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   const unb64 = t => decodeURIComponent(escape(atob(t.replace(/-/g, "+").replace(/_/g, "/"))));
-  window.flEncode = S => "1" + b64(JSON.stringify([+S.year || 0, S.name || "", S.style || "", (S.flights || []).map(f => [f.d, f.from, f.to, f.air || "", f.no || "", f.dep || "", f.arr || ""])]));
+  window.flEncode = S => "1" + b64(JSON.stringify([+S.year || 0, S.name || "", S.style || "", (S.flights || []).map(f => [f.d, f.from, f.to, f.air || "", f.no || "", f.dep || "", f.arr || "", ...(Number.isInteger(f.plus) ? [f.plus] : [])])]));
   window.flDecode = s => {
     if (s[0] !== "1") return JSON.parse(unb64(s));
     const [year, name, style, fl] = JSON.parse(unb64(s.slice(1)));
-    return { year, name, style: style || "americana", flights: fl.map(([d, from, to, air, no, dep, arr]) => ({ d, from, to, air, no, dep, arr })) };
+    return { year, name, style: style || "americana", flights: fl.map(([d, from, to, air, no, dep, arr, plus]) => ({ d, from, to, air, no, dep, arr, ...(Number.isInteger(plus) && Math.abs(plus) < 3 ? { plus } : {}) })) };
   };
 
   // ---------- sharing ----------

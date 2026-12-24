@@ -10,7 +10,7 @@
 <script src="../pictures/us-states.js"></script>
 <script>window.LOGO_BASE = "../pictures/logos-official/";</script>
 <script src="../pictures/logos.js?v=4"></script>
-<script src="data.js?v=2"></script>
+<script src="data.js?v=3"></script>
 <style>
 /* The Dec 20 "Americana" Instagram Story (1080×1920), drawn from anyone's flights: pinned map with one line per flight,
    season-pass ticket, license plate, shield, airport patches, passport stamps and an itemized receipt. */
@@ -227,7 +227,7 @@ const mins = s => { const r = /(\d+):(\d+)\s*(AM|PM)/.exec(s || ""); if (!r) ret
 
 const fl = LOG.flights.slice().sort((a, b) => (a.d + (a.t || "")).localeCompare(b.d + (b.t || ""))).map((f, i) => {
   const [y, m, d] = f.d.split("-").map(Number), [dep, arr] = (f.t || "").split("→").map(mins);
-  const land = new Date(y, m - 1, d + (dep != null && arr != null && arr < dep ? 1 : 0)); // red-eyes land the next day
+  const land = new Date(y, m - 1, d + (dep != null && arr != null ? f.plus ?? (arr < dep ? 1 : 0) : 0)); // red-eyes land the next day
   return { ...f, i, m: m - 1, day: d, land, mi: miles(AP[f.from], AP[f.to]), key: [f.from, f.to].sort().join("-") };
 });
 const AIRS = [...new Set(fl.map(f => f.air))];

@@ -15,7 +15,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://roamfolio.github.io/flight-log-2026/make/og.jpg">
 
-<script src="data.js?v=2"></script>
+<script src="data.js?v=3"></script>
 <script>
 // the visitor's own flights: from a shared link (#a=...) or what they last entered in the maker
 (function () {
@@ -389,7 +389,7 @@ function landedAt(f) {
   const [depS, arrS] = (f.t || "").split("→");
   const dep = mins(depS); let arr = mins(arrS), plus = 0;
   if (arr === null) arr = dep !== null ? dep + 240 : 23 * 60 + 59; // no landing time: departure + 4h, or end of day
-  else if (dep !== null && arr < dep) plus = 1;                   // lands after midnight
+  else plus = f.plus ?? (dep !== null && arr < dep ? 1 : 0);      // the landing day from the maker, or after midnight
   const day = Date.UTC(y, m - 1, d + plus), dst = (AIRPORTS[f.to] || {}).dst !== false && day >= nthSunday(y, 2, 2) && day < nthSunday(y, 10, 1); // US DST: 2nd Sun Mar – 1st Sun Nov
   return new Date(Date.UTC(y, m - 1, d + plus, 0, arr + (AIRPORT_TZ[f.to] - (dst ? 1 : 0)) * 60));
 }
@@ -529,7 +529,7 @@ function renderList() {
       <div class="date"><small>${MONTHS[f.date.getMonth()].toUpperCase()}</small><b>${f.date.getDate()}</b></div>
       <div style="min-width:0">
         <div class="route">${badge(f.air)}${f.from} ${plane} ${f.to}</div>
-        <div class="meta">${f.air}${f.no ? ` · <code>${f.no}</code>` : ""}${f.t ? ` · ${f.t}` : ""} <span style="white-space:nowrap">· ${fmt(f.mi)} mi</span></div>
+        <div class="meta">${f.air}${f.no ? ` · <code>${f.no}</code>` : ""}${f.t ? ` · ${f.t}${f.plus ? ` <b title="Lands ${f.plus > 0 ? f.plus + " day" + (f.plus > 1 ? "s" : "") + " later" : "the day before"}, local time">${f.plus > 0 ? "+" : "−"}${Math.abs(f.plus)}</b>` : ""}` : ""} <span style="white-space:nowrap">· ${fmt(f.mi)} mi</span></div>
         ${f.note ? `<div class="note">${f.note}</div>` : ""}
       </div>
       <span class="badge ${f.up ? "up" : "flown"}">${f.up ? "Upcoming" : "Flown"}</span>
@@ -814,7 +814,7 @@ function card(html, cls = "") {
   document.body.appendChild(m); m.querySelector(".close").focus(); return m;
 }
 const flownList = () => FLIGHTS.filter(f => !f.up).sort((a, b) => a.date - b.date);
-const airMinutes = f => { const [a, b] = (f.t || "").split("→"); if (!b) return null; const dep = landedAt({ ...f, t: a + "→" + a }), arr = landedAt(f);
+const airMinutes = f => { const [a, b] = (f.t || "").split("→"); if (!b) return null; const dep = landedAt({ ...f, t: a + "→" + a, plus: 0 }), arr = landedAt(f);
   const tz = c => AIRPORT_TZ[c]; return Math.round((arr - dep) / 60000) + (tz(f.from) - tz(f.to)) * 60; };
 async function spinTo(label) { const now = document.getElementById("now"), pool = FLIGHTS.map(f => `${f.from} → ${f.to}`);
   for (let k = 0; k < 14; k++) { now.textContent = "✦ " + pool[(Math.random() * pool.length) | 0]; await sleep(55 + k * 9); } now.textContent = "✦ " + label; }

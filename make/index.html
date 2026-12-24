@@ -16,7 +16,7 @@
 
 <meta name="description" content="Add your flights for any year and get an interactive flight log plus a 1080×1920 Instagram Story. No coding needed.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
-<script src="data.js?v=2"></script>
+<script src="data.js?v=3"></script>
 <style>
 /* The maker: numbered questions on the left, a live preview (Story picture or interactive log) on the right; stacks on phones. */
 :root { --bg: #eef1f5; --surface: #fff; --ink: #1d2b4a; --muted: #5d6b82; --line: #d9dee6; --amber: #e8a33a; --amber-ink: #8a5a12; --red: #b3202a;
@@ -39,7 +39,9 @@ h1 span { color: var(--amber-ink); }
 .opt { color: var(--muted); font-weight: 400; font-size: 15px; }
 label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); font-weight: 500; }
 input { font: inherit; color: var(--ink); background: var(--bg); border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 12px; width: 100%; min-width: 0; outline: none; }
-input:focus { border-color: var(--amber); }
+input:focus, select:focus { border-color: var(--amber); }
+select { font: inherit; color: var(--ink); background: var(--bg); border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 12px; width: 100%; min-width: 0; min-height: 46px; outline: none; -webkit-appearance: none; appearance: none; padding-right: 34px; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(-45deg, transparent 50%, var(--muted) 50%); background-size: 6px 6px; background-position: right 20px center, right 14px center; background-repeat: no-repeat; }
+select:disabled { color: var(--muted); }
 input[type=date], input[type=time] { min-height: 46px; }
 .grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
 .c2 { grid-column: span 2; } .c3 { grid-column: span 3; } .c6 { grid-column: 1 / -1; }
@@ -59,7 +61,7 @@ input[type=date], input[type=time] { min-height: 46px; }
 .fl .dt { font: 600 12px var(--mono); color: var(--muted); text-align: center; line-height: 1.2; }
 .fl .dt b { display: block; font: 800 24px/1 var(--display); color: var(--ink); }
 .fl .rt { font: 800 22px/1 var(--display); letter-spacing: .02em; }
-.fl .meta { font-size: 13px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fl .meta { font-size: 13px; color: var(--muted); }
 .fl .act { display: flex; gap: 12px; }
 .empty { color: var(--muted); font-size: 14px; border: 1.5px dashed var(--line); border-radius: 10px; padding: 14px; text-align: center; }
 .styles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
@@ -182,10 +184,11 @@ input[type=date], input[type=time] { min-height: 46px; }
         <label class="c2">To<input type="text" id="fTo" list="airports" placeholder="NRT or Tokyo" autocomplete="off" maxlength="40"></label>
         <label class="c3">Airline<input type="text" id="fAir" list="airlines" placeholder="Delta" autocomplete="off" maxlength="30"></label>
         <label class="c3">Flight number<input type="text" id="fNo" placeholder="e.g. DL 3736" maxlength="10"></label>
-        <label class="c3">Departs<input type="time" id="fDep" aria-describedby="timesHint"></label>
-        <label class="c3">Lands<input type="time" id="fArr" aria-describedby="timesHint"></label>
+        <label class="c2">Departs<input type="text" id="fDep" placeholder="e.g. 9:45 PM" autocomplete="off" maxlength="12" aria-describedby="timesHint"></label>
+        <label class="c2">Lands<input type="text" id="fArr" placeholder="e.g. 6:30 AM" autocomplete="off" maxlength="12" aria-describedby="timesHint"></label>
+        <label class="c2 wide">Lands on<select id="fDay" aria-describedby="timesHint"><option value="0">Same day</option><option value="1">Next day (+1)</option><option value="2">2 days later (+2)</option><option value="-1">Day before (−1)</option></select></label>
       </div>
-      <p class="note" id="timesHint" style="margin-top:8px">Times are optional, in local time. A landing time earlier than departure means you landed the next day.</p>
+      <p class="note" id="timesHint" aria-live="polite" style="margin-top:8px"></p>
       <div class="row"><button class="btn amber" id="add" type="button">Add flight</button><button class="link" id="cancel" type="button" hidden>Cancel editing</button></div>
       <div class="msg" id="msg" role="status"></div>
       <div class="list" id="list"></div>
@@ -318,19 +321,44 @@ $("styles").addEventListener("click", e => { const b = e.target.closest("[data-s
 drawStyles();
 
 /* ---------- flights ---------- */
+// Times: typed freely on a computer ("9:45 pm", "2145", "9p"), the phone's own time wheel on touch screens.
+const TOUCH = matchMedia("(pointer: coarse)").matches; if (TOUCH) ["fDep", "fArr"].forEach(id => $(id).type = "time");
+const typed = v => { const s = (v || "").trim(); if (!s) return ""; const m = /^(\d{1,2})(?:[:.h ]?(\d{2}))?\s*([ap])?\.?\s*m?\.?$/i.exec(s); if (!m) return null;
+  let h = +m[1], n = +(m[2] || 0); if (n > 59 || h > 23 || (m[3] && (h < 1 || h > 12)) || (!m[2] && !m[3])) return null; if (m[3]) h = h % 12 + (/p/i.test(m[3]) ? 12 : 0); return `${String(h).padStart(2, "0")}:${String(n).padStart(2, "0")}`; };
+const setTime = (id, v) => { $(id).value = TOUCH ? v || "" : v ? t12(v) : ""; };
+["fDep", "fArr"].forEach(id => $(id).addEventListener("blur", () => { const v = typed($(id).value); if (v) setTime(id, v); }));
+// Landing day: filled in from the distance and time zones until someone picks it themselves
+let dayPicked = false;
+const HINT = "Times are optional. Use each city's local time, and we'll work out the landing day for you.";
+function landing() {
+  const f = { from: code($("fFrom").value), to: code($("fTo").value), dep: typed($("fDep").value), arr: typed($("fArr").value), ...(dayPicked ? { plus: +$("fDay").value } : {}) }, L = f.from !== f.to && flLanding(f), h = $("timesHint");
+  $("fDay").disabled = !f.arr; h.style.color = "";
+  if (!L) { if (!dayPicked) $("fDay").value = "0"; h.textContent = HINT; return null; }
+  $("fDay").value = String(L.plus); const long = `${Math.floor(Math.abs(L.mins) / 60)}h ${String(Math.round(Math.abs(L.mins) % 60)).padStart(2, "0")}m`, odd = L.mins < 15 || L.mins > L.usual * 2 + 300;
+  if (odd) { h.style.color = "var(--red)"; h.textContent = L.mins <= 0 ? "That lands before it takes off. Check the times or the landing day." : `That would be ${long} in the air. Check the times or the landing day.`; }
+  else h.textContent = `About ${long} in the air, landing ${{ "0": "the same day", "1": "the next day", "2": "2 days later", "-1": "the day before (you crossed the date line)" }[L.plus]}. Local times.`;
+  return L;
+}
+$("fDay").addEventListener("change", () => { dayPicked = true; landing(); });
+["fFrom", "fTo", "fDep", "fArr"].forEach(id => $(id).addEventListener("input", () => { dayPicked = false; landing(); }));
+landing();
 function readForm() {
-  const f = { d: $("fDate").value, from: code($("fFrom").value), to: code($("fTo").value), air: $("fAir").value.trim().replace(/\s+/g, " "), no: $("fNo").value.trim().toUpperCase(), dep: $("fDep").value, arr: $("fArr").value };
+  const f = { d: $("fDate").value, from: code($("fFrom").value), to: code($("fTo").value), air: $("fAir").value.trim().replace(/\s+/g, " "), no: $("fNo").value.trim().toUpperCase(), dep: typed($("fDep").value), arr: typed($("fArr").value) };
   const known = Object.keys(FL_AIRLINES).find(n => n.toLowerCase() === f.air.toLowerCase()); if (known) f.air = known;
-  if (!f.d) return "Pick the date of the flight.";
+  if (!f.d) return "Pick the date of the flight. If the date looks gray, it isn't set yet.";
   if (+f.d.slice(0, 4) !== +S.year) return `That date isn't in ${S.year}. Change the year in step 1, or pick a ${S.year} date.`;
   if (!FL_AIRPORTS[f.from]) return f.from ? `We don't know the airport "${f.from}" yet. Try its 3-letter code, or a nearby major airport.` : "Enter the airport you flew from (e.g. SEA).";
   if (!FL_AIRPORTS[f.to]) return f.to ? `We don't know the airport "${f.to}" yet. Try its 3-letter code, or a nearby major airport.` : "Enter the airport you flew to (e.g. SFO).";
   if (f.from === f.to) return "From and To are the same airport.";
   if (!f.air) return "Enter the airline (e.g. Delta).";
-  if (f.arr && !f.dep) return "Add the departure time too, or leave both times empty.";
+  if (f.dep === null) return `We couldn't read the departure time "${$("fDep").value}". Try something like 9:45 PM.`;
+  if (f.arr === null) return `We couldn't read the landing time "${$("fArr").value}". Try something like 6:30 AM.`;
+  if (f.arr && !f.dep) return "The departure time isn't filled in yet. Add it, or clear the landing time.";
+  if (f.arr && dayPicked) f.plus = +$("fDay").value;
+  const L = flLanding(f); if (L && L.mins <= 0) return "That lands before it takes off. Check the times or the landing day.";
   return f;
 }
-function clearForm() { ["fFrom", "fTo", "fAir", "fNo", "fDep", "fArr"].forEach(id => $(id).value = ""); editing = -1; $("add").textContent = "Add flight"; $("cancel").hidden = true; }
+function clearForm() { ["fFrom", "fTo", "fAir", "fNo", "fDep", "fArr"].forEach(id => $(id).value = ""); dayPicked = false; landing(); editing = -1; $("add").textContent = "Add flight"; $("cancel").hidden = true; }
 $("add").onclick = () => {
   const f = readForm(); if (typeof f === "string") { $("msg").textContent = f; return; }
   if (editing >= 0) S.flights[editing] = f; else S.flights.push(f);
@@ -343,7 +371,7 @@ function drawList() {
   if (!S.flights.length) { $("list").innerHTML = `<div class="empty">No flights yet. Add your first one above.</div>`; return; }
   $("list").innerHTML = S.flights.map((f, i) => {
     const [, m, d] = f.d.split("-").map(Number);
-    const times = f.dep ? ` · ${t12(f.dep)}${f.arr ? " → " + t12(f.arr) : ""}` : "";
+    const times = f.dep ? ` · ${t12(f.dep)}${f.arr ? " → " + t12(f.arr) : ""}${(p => p ? ` <b title="Landing day, local time">${p > 0 ? "+" : "−"}${Math.abs(p)} day${Math.abs(p) > 1 ? "s" : ""}</b>` : "")((flLanding(f) || {}).plus)}` : "";
     return `<div class="fl"${i === editing ? ' style="border-color:var(--amber)"' : ""}><div class="dt">${MON[m - 1].toUpperCase()}<b>${d}</b></div>
       <div style="min-width:0"><div class="rt">${f.from} → ${f.to}</div><div class="meta">${esc(f.air)}${f.no ? " · " + esc(f.no) : ""}${times}</div></div>
       <div class="act"><button class="link" type="button" data-edit="${i}">Edit</button><button class="link" type="button" data-del="${i}" aria-label="Remove ${f.from} to ${f.to}">Remove</button></div></div>`;
@@ -351,7 +379,7 @@ function drawList() {
 }
 $("list").addEventListener("click", e => {
   const ed = e.target.dataset.edit, del = e.target.dataset.del;
-  if (ed != null) { const f = S.flights[+ed]; editing = +ed; $("fDate").value = f.d; $("fFrom").value = f.from; $("fTo").value = f.to; $("fAir").value = f.air; $("fNo").value = f.no || ""; $("fDep").value = f.dep || ""; $("fArr").value = f.arr || "";
+  if (ed != null) { const f = S.flights[+ed]; editing = +ed; $("fDate").value = f.d; $("fFrom").value = f.from; $("fTo").value = f.to; $("fAir").value = f.air; $("fNo").value = f.no || ""; setTime("fDep", f.dep); setTime("fArr", f.arr); dayPicked = Number.isInteger(f.plus); if (dayPicked) $("fDay").value = String(f.plus); landing();
     $("add").textContent = "Save flight"; $("cancel").hidden = false; drawList(); $("fDate").focus(); }
   if (del != null) { S.flights.splice(+del, 1); if (editing === +del) clearForm(); drawList(); update(); }
 });
