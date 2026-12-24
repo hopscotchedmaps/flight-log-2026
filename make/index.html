@@ -86,6 +86,9 @@ input[type=date], input[type=time] { min-height: 46px; }
 .ai { border: 1.5px dashed var(--amber); border-radius: 12px; padding: 14px 16px; margin-bottom: 14px; display: grid; gap: 6px; }
 .ai { gap: 12px; }
 .ai-title { font-size: 16px; }
+.safe { background: color-mix(in srgb, #2e8b57 10%, var(--surface)); border: 1px solid color-mix(in srgb, #2e8b57 45%, var(--line)); border-radius: 10px; padding: 12px 14px; font-size: 14px; }
+.safe > b { font-size: 15px; }
+.safe ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; }
 .ai-step { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; font-size: 14px; }
 .ai-step .k { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--amber); color: #1d2b4a; font: 600 12px var(--mono); }
 .ai-step .row .link { margin-left: 4px; }
@@ -115,7 +118,7 @@ input[type=date], input[type=time] { min-height: 46px; }
   <header>
     <a class="back" href="../">← See an example: Rebecca's 2026</a>
     <h1>Make your <span>flight log</span></h1>
-    <p class="sub">Add the flights you took (or booked) in any year. You get an interactive flight log with a map, badges and stamps, plus a ready-to-post Instagram Story (1080 × 1920). Everything stays in your browser.</p>
+    <p class="sub">Add the flights you took (or booked) in any year. You get an interactive flight log with a map, badges and stamps, plus a ready-to-post Instagram Story (1080 × 1920). Your flights stay in your browser unless you share them.</p>
     <p class="notice" role="note" style="margin:0;padding:12px 16px;background:var(--surface);border:1px solid var(--line);border-left:5px solid #e8a33a;border-radius:10px;font:400 15px/1.5 var(--body);color:var(--ink);margin-top:16px;max-width:760px"><b>Personal project. Not affiliated with or endorsed by any airline.</b> Airline names and logos are trademarks of their owners.</p>
   </header>
 
@@ -134,6 +137,15 @@ input[type=date], input[type=time] { min-height: 46px; }
       <h2><span class="n">3</span>Add your flights</h2>
       <div class="ai">
         <b class="ai-title">Don't remember them all? Let your AI find them.</b>
+        <div class="safe" role="note">
+          <b>🔒 Is this safe? Here's what happens to your info</b>
+          <ul>
+            <li><b>This page can't see your email or files.</b> There's no sign-in, and it never asks for access.</li>
+            <li><b>Only your own AI reads your bookings</b>, and only if you connect your Gmail or attach files. Its own privacy settings apply.</li>
+            <li><b>The flights you paste stay in this browser</b> unless you share your log or picture.</li>
+            <li><b>No booking codes needed.</b> Our request asks the AI to leave out codes, prices and payment details. Take a quick look at its answer before you paste.</li>
+          </ul>
+        </div>
         <div class="ai-step"><span class="k">1</span><div>
           <b>Open your AI assistant with our request already typed in</b>
           <div class="row" style="margin-top:6px"><a class="btn small" id="askClaude" href="https://claude.ai/new" target="_blank" rel="noopener" style="text-decoration:none">Ask Claude ↗</a>
@@ -154,7 +166,7 @@ input[type=date], input[type=time] { min-height: 46px; }
           <div class="row" style="margin-top:8px"><button class="btn amber" id="aiImport" type="button">Import flights</button></div>
           <div class="msg" id="aiMsg" role="status"></div>
         </div></div>
-        <p class="note">Your emails and files stay with your AI. This page only reads the flight lines you paste, and nothing is uploaded.</p>
+        <p class="note">We count page visits without cookies. Your flights and name are never part of that count.</p>
       </div>
       <p class="or">Or add flights one at a time:</p>
       <div class="grid">
@@ -395,7 +407,7 @@ let timer = 0, lastLog = "";
 const link = page => `${page}?embed=1&r=${Date.now()}#a=${encodeURIComponent(flEncode(S))}`;
 function update() {
   try { localStorage.setItem("my-flight-log", JSON.stringify(S)); } catch (e) {}
-  $("open").href = `view.html?a=${flEncode(S)}`;
+  $("open").href = `view.html#a=${encodeURIComponent(flEncode(S))}`; // after "#", so the flights are never sent to the web host
   clearTimeout(timer); timer = setTimeout(() => { $("pv").src = link("story.html"); if (!$("lv").hidden) { $("lv").src = link("view.html"); lastLog = JSON.stringify(S); } if (!$("animStage").hidden) { $("av").src = link("anim.html"); lastAnim = JSON.stringify(S); } }, 350);
 }
 function fit() { const w = $("stage").clientWidth; $("pv").style.transform = `scale(${w / 1080})`; }
