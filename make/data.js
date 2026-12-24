@@ -221,6 +221,7 @@
   const b64 = t => btoa(unescape(encodeURIComponent(t))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   const unb64 = t => decodeURIComponent(escape(atob(t.replace(/-/g, "+").replace(/_/g, "/"))));
   window.flEncode = S => "1" + b64(JSON.stringify([+S.year || 0, S.name || "", S.style || "", (S.flights || []).map(f => [f.d, f.from, f.to, f.air || "", f.no || "", f.dep || "", f.arr || "", ...(Number.isInteger(f.plus) ? [f.plus] : [])])]));
+  window.flLink = (page, S) => { const e = flEncode(S); return `${page}${e.length > 1800 ? "#" : "?"}a=${e}`; }; // web hosts refuse very long addresses, but never see what follows "#"
   window.flDecode = s => {
     if (s[0] !== "1") return JSON.parse(unb64(s));
     const [year, name, style, fl] = JSON.parse(unb64(s.slice(1)));

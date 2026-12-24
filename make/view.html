@@ -15,7 +15,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://roamfolio.github.io/flight-log-2026/make/og.jpg">
 
-<script src="data.js?v=3"></script>
+<script src="data.js?v=4"></script>
 <script>
 // the visitor's own flights: from a shared link (#a=...) or what they last entered in the maker
 (function () {
@@ -913,7 +913,7 @@ if (!FLIGHTS.length) document.getElementById("list").innerHTML = `<p class="meta
 { const st = document.createElement("style"); st.textContent = FL_SHARE_CSS; document.head.appendChild(st); }
 const shareInfo = A => {
   const n = (A.flights || []).length, first = (A.name || "").trim().split(/\s+/)[0];
-  return { url: new URL("view.html", location.href).href + "?a=" + flEncode(A),
+  return { url: flLink(new URL("view.html", location.href).href.split(/[?#]/)[0], A),
     subject: `${first ? first + "'s" : "My"} ${A.year} flight log`,
     text: `${first ? first + "'s" : "My"} ${A.year} in the air ✈ ${n} flight${n === 1 ? "" : "s"}. Make your own flight log too!` };
 };

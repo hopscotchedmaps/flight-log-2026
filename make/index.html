@@ -16,7 +16,7 @@
 
 <meta name="description" content="Add your flights for any year and get an interactive flight log plus a 1080×1920 Instagram Story. No coding needed.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
-<script src="data.js?v=3"></script>
+<script src="data.js?v=4"></script>
 <style>
 /* The maker: numbered questions on the left, a live preview (Story picture or interactive log) on the right; stacks on phones. */
 :root { --bg: #eef1f5; --surface: #fff; --ink: #1d2b4a; --muted: #5d6b82; --line: #d9dee6; --amber: #e8a33a; --amber-ink: #8a5a12; --red: #b3202a;
@@ -92,6 +92,7 @@ input[type=date], input[type=time] { min-height: 46px; }
 /* import from your own AI */
 .ai { border: 1.5px dashed var(--amber); border-radius: 12px; padding: 14px 16px; margin-bottom: 14px; display: grid; gap: 6px; }
 .ai { gap: 12px; }
+.years { display: flex; flex-wrap: wrap; gap: 8px; } .years button { margin-top: 10px; font: 600 14px var(--body); color: var(--ink); background: var(--surface); border: 1.5px solid var(--line); border-radius: 99px; padding: 6px 13px; cursor: pointer; } .years button[aria-pressed=true] { background: var(--ink); color: var(--surface); border-color: var(--ink); } .years small { font-weight: 500; opacity: .7; }
 .ai-title { font-size: 16px; }
 .intl { margin: 0 0 12px; font-size: 14px; color: var(--muted); } .intl b { color: var(--ink); }
 .safe { background: color-mix(in srgb, #2e8b57 10%, var(--surface)); border: 1px solid color-mix(in srgb, #2e8b57 45%, var(--line)); border-radius: 10px; padding: 12px 14px; font-size: 14px; }
@@ -134,6 +135,8 @@ input[type=date], input[type=time] { min-height: 46px; }
     <section class="step">
       <h2><span class="n">1</span>Which year?</h2>
       <input type="text" id="year" inputmode="numeric" maxlength="4" placeholder="e.g. 2026" aria-label="Year" style="max-width:180px">
+      <div class="years" id="years"></div>
+      <p class="note" style="margin-top:8px">Any year, past or future, with as many flights as you like. Each year keeps its own log.</p>
     </section>
 
     <section class="step">
@@ -290,12 +293,20 @@ const t12 = s => { if (!s) return ""; const [h, m] = s.split(":").map(Number); r
 const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 
 /* ---------- year and name ---------- */
+// YEARS keeps every year's flights ({ 2025: [...], 2026: [...] }); S holds the one being edited
+let YEARS = {}; try { YEARS = JSON.parse(localStorage.getItem("my-flight-years") || "{}") || {}; } catch (e) {}
+const yearOf = f => +String(f.d).slice(0, 4), byDate = (a, b) => (a.d + (a.dep || "")).localeCompare(b.d + (b.dep || "")), sameFlight = f => [f.d, f.from, f.to, f.dep || ""].join("|");
+// adds flights to whichever year they belong to, skipping ones already there; returns how many were new per year
+const fileFlights = L => { const added = {}; L.forEach(f => { const y = yearOf(f), list = y === +S.year ? S.flights : YEARS[y] = YEARS[y] || []; if (list.some(x => sameFlight(x) === sameFlight(f) || ([x.d, x.from, x.to].join() === [f.d, f.from, f.to].join() && (!x.dep || !f.dep)))) return; list.push(f); list.sort(byDate); added[y] = (added[y] || 0) + 1; }); return added; };
+{ const stray = S.flights.filter(f => yearOf(f) !== +S.year); if (stray.length) { S.flights = S.flights.filter(f => yearOf(f) === +S.year); fileFlights(stray); } }
+const saveYears = () => { if (S.flights.length) YEARS[S.year] = S.flights; else delete YEARS[S.year]; try { localStorage.setItem("my-flight-years", JSON.stringify(YEARS)); } catch (e) {} drawYears(); };
+const drawYears = () => { const ys = Object.keys(YEARS).filter(y => YEARS[y].length || +y === +S.year); $("years").innerHTML = ys.length > 1 || (ys.length && +ys[0] !== +S.year) ? ys.map(y => `<button type="button" data-y="${+y}" aria-pressed="${+y === +S.year}">${+y} <small>${YEARS[y].length}</small></button>`).join("") : ""; };
+const goYear = y => { if (+y === +S.year) return; saveYears(); S.year = +y; S.flights = YEARS[y] || []; $("year").value = S.year; clearForm(); drawList(); update(); };
+$("years").addEventListener("click", e => { const b = e.target.closest("[data-y]"); if (b) goYear(b.dataset.y); });
 $("year").value = S.year;
-$("year").addEventListener("input", e => { const v = e.target.value.replace(/\D/g, ""); e.target.value = v; if (v.length === 4) { S.year = +v; setDateRange(); update(); } });
+$("year").addEventListener("input", e => { const v = e.target.value.replace(/\D/g, ""); e.target.value = v; if (v.length === 4 && +v >= 1900 && +v <= 2199) goYear(v); });
 $("name").value = S.name;
 $("name").addEventListener("input", e => { S.name = e.target.value; update(); });
-const setDateRange = () => { $("fDate").min = `${S.year}-01-01`; $("fDate").max = `${S.year}-12-31`; };
-setDateRange();
 
 /* ---------- style ---------- */
 function drawStyles() {
@@ -346,7 +357,6 @@ function readForm() {
   const f = { d: $("fDate").value, from: code($("fFrom").value), to: code($("fTo").value), air: $("fAir").value.trim().replace(/\s+/g, " "), no: $("fNo").value.trim().toUpperCase(), dep: typed($("fDep").value), arr: typed($("fArr").value) };
   const known = Object.keys(FL_AIRLINES).find(n => n.toLowerCase() === f.air.toLowerCase()); if (known) f.air = known;
   if (!f.d) return "Pick the date of the flight. If the date looks gray, it isn't set yet.";
-  if (+f.d.slice(0, 4) !== +S.year) return `That date isn't in ${S.year}. Change the year in step 1, or pick a ${S.year} date.`;
   if (!FL_AIRPORTS[f.from]) return f.from ? `We don't know the airport "${f.from}" yet. Try its 3-letter code, or a nearby major airport.` : "Enter the airport you flew from (e.g. SEA).";
   if (!FL_AIRPORTS[f.to]) return f.to ? `We don't know the airport "${f.to}" yet. Try its 3-letter code, or a nearby major airport.` : "Enter the airport you flew to (e.g. SFO).";
   if (f.from === f.to) return "From and To are the same airport.";
@@ -360,10 +370,10 @@ function readForm() {
 }
 function clearForm() { ["fFrom", "fTo", "fAir", "fNo", "fDep", "fArr"].forEach(id => $(id).value = ""); dayPicked = false; landing(); editing = -1; $("add").textContent = "Add flight"; $("cancel").hidden = true; }
 $("add").onclick = () => {
-  const f = readForm(); if (typeof f === "string") { $("msg").textContent = f; return; }
-  if (editing >= 0) S.flights[editing] = f; else S.flights.push(f);
-  S.flights.sort((a, b) => (a.d + a.dep).localeCompare(b.d + b.dep));
-  $("msg").textContent = ""; clearForm(); drawList(); update(); $("fFrom").focus();
+  const f = readForm(); if (typeof f === "string") { $("msg").className = "msg"; $("msg").textContent = f; return; }
+  const y = yearOf(f), other = y !== +S.year; if (editing >= 0) S.flights.splice(editing, 1);
+  if (!other) { S.flights.push(f); S.flights.sort(byDate); } else { fileFlights([f]); if (!S.flights.length) goYear(y); }
+  $("msg").className = other ? "msg ok" : "msg"; $("msg").textContent = other ? (+S.year === y ? `Switched to ${y} for this flight.` : `Saved to your ${y} log. Tap ${y} in step 1 to see it.`) : ""; clearForm(); drawList(); update(); $("fFrom").focus();
 };
 $("cancel").onclick = () => { clearForm(); $("msg").textContent = ""; drawList(); };
 ["fFrom", "fTo", "fAir", "fNo", "fDep", "fArr"].forEach(id => $(id).addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("add").click(); } }));
@@ -390,8 +400,8 @@ const WORLD_SAMPLE = { year: 2026, name: "Alex Rivera", flights: [
 ].map(([d, from, to, air, no, dep, arr]) => ({ d, from, to, air, no, dep, arr })) };
 $("sampleW").onclick = () => loadSample(WORLD_SAMPLE);
 $("sample").onclick = () => loadSample(SAMPLE);
-const loadSample = X => { S = { ...JSON.parse(JSON.stringify(X)), style: S.style }; $("year").value = S.year; $("name").value = S.name; setDateRange(); clearForm(); drawList(); update(); };
-$("clear").onclick = () => { if (S.flights.length && !confirm("Remove all your flights and start over?")) return; S = { year: new Date().getFullYear(), name: "", style: S.style, flights: [] }; $("year").value = S.year; $("name").value = ""; setDateRange(); clearForm(); drawList(); update(); };
+const loadSample = X => { const have = YEARS[X.year] || []; if (have.length && JSON.stringify(have.map(sameFlight)) !== JSON.stringify(SAMPLE.flights.map(sameFlight)) && JSON.stringify(have.map(sameFlight)) !== JSON.stringify(WORLD_SAMPLE.flights.map(sameFlight)) && !confirm(`Replace your ${X.year} flights with this example?`)) return; saveYears(); S = { ...JSON.parse(JSON.stringify(X)), style: S.style }; $("year").value = S.year; $("name").value = S.name; clearForm(); drawList(); update(); };
+$("clear").onclick = () => { if (S.flights.length && !confirm(`Remove all your ${S.year} flights and start over?`)) return; S = { ...S, flights: [] }; clearForm(); drawList(); update(); };
 
 
 /* ---------- import from your own AI ---------- */
@@ -443,16 +453,11 @@ function parseAI(text) {
 $("aiImport").onclick = () => {
   const { out, bad } = parseAI($("aiPaste").value), msg = $("aiMsg");
   if (!out.length && !bad.length) { msg.className = "msg"; msg.textContent = "No flight lines found. Each line should start with a date like 2026-06-12."; return; }
-  // one year at a time: switch to the pasted year when nothing is entered yet
-  const years = [...new Set(out.map(f => +f.d.slice(0, 4)))];
-  if (!S.flights.length && years.length && !years.includes(+S.year)) { S.year = years.sort((a, b) => out.filter(f => +f.d.slice(0, 4) === b).length - out.filter(f => +f.d.slice(0, 4) === a).length)[0]; $("year").value = S.year; setDateRange(); }
-  const key = f => [f.d, f.from, f.to].join("|"), have = new Set(S.flights.map(key));
-  const inYear = out.filter(f => +f.d.slice(0, 4) === +S.year), other = out.length - inYear.length;
-  const fresh = inYear.filter(f => !have.has(key(f)) && have.add(key(f)));
-  S.flights.push(...fresh); S.flights.sort((a, b) => (a.d + a.dep).localeCompare(b.d + b.dep));
-  const notes = [`Added ${fresh.length} flight${fresh.length === 1 ? "" : "s"}`];
-  if (inYear.length > fresh.length) notes.push(`${inYear.length - fresh.length} already in your list`);
-  if (other) notes.push(`${other} from another year (change the year in step 1 to add those)`);
+  // every year is kept: flights are filed under their own year, and an empty maker opens the fullest one
+  const before = +S.year, empty = !S.flights.length, added = fileFlights(out), ys = Object.keys(added), total = ys.reduce((s, y) => s + added[y], 0), fresh = { length: total };
+  if (empty && ys.length && !added[before]) goYear(ys.sort((a, b) => added[b] - added[a])[0]);
+  const notes = [`Added ${total} flight${total === 1 ? "" : "s"}${ys.length > 1 ? ` (${ys.sort().map(y => `${y}: ${added[y]}`).join(", ")}). Tap a year in step 1 to switch` : ys.length && +ys[0] !== +S.year ? ` to your ${ys[0]} log` : ""}`];
+  if (out.length > total) notes.push(`${out.length - total} already in your list`);
   if (bad.length) notes.push(`${bad.length} skipped: unknown or missing airport (${bad.slice(0, 2).map(b => b.slice(0, 40)).join("; ")})`);
   msg.className = fresh.length ? "msg ok" : "msg"; msg.textContent = notes.join(" · ") + ".";
   if (fresh.length) { $("aiPaste").value = ""; drawList(); update(); }
@@ -462,7 +467,7 @@ $("aiImport").onclick = () => {
 { const st = document.createElement("style"); st.textContent = FL_SHARE_CSS; document.head.appendChild(st); }
 const shareInfo = A => {
   const n = (A.flights || []).length, first = (A.name || "").trim().split(/\s+/)[0];
-  return { url: new URL("view.html", location.href).href + "?a=" + flEncode(A),
+  return { url: flLink(new URL("view.html", location.href).href.split(/[?#]/)[0], A),
     subject: `${first ? first + "'s" : "My"} ${A.year} flight log`,
     text: `${first ? first + "'s" : "My"} ${A.year} in the air ✈ ${n} flight${n === 1 ? "" : "s"}. Make your own flight log too!` };
 };
@@ -475,6 +480,7 @@ let timer = 0, lastLog = "";
 const link = page => `${page}?embed=1&r=${Date.now()}#a=${encodeURIComponent(flEncode(S))}`;
 function update() {
   try { localStorage.setItem("my-flight-log", JSON.stringify(S)); } catch (e) {}
+  saveYears();
   $("open").href = `view.html#a=${encodeURIComponent(flEncode(S))}`; // after "#", so the flights are never sent to the web host
   clearTimeout(timer); timer = setTimeout(() => { $("pv").src = link("story.html"); if (!$("lv").hidden) { $("lv").src = link("view.html"); lastLog = JSON.stringify(S); } if (!$("animStage").hidden) { $("av").src = link("anim.html"); lastAnim = JSON.stringify(S); } }, 350);
 }

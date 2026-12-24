@@ -10,7 +10,7 @@
 <script src="../pictures/us-states.js"></script>
 <script>window.LOGO_BASE = "../pictures/logos-official/";</script>
 <script src="../pictures/logos.js?v=4"></script>
-<script src="data.js?v=3"></script>
+<script src="data.js?v=4"></script>
 <style>
 /* The Dec 20 "Americana" Instagram Story (1080×1920), drawn from anyone's flights: pinned map with one line per flight,
    season-pass ticket, license plate, shield, airport patches, passport stamps and an itemized receipt. */
@@ -251,17 +251,20 @@ document.getElementById("ppYear").textContent = YEAR;
 document.getElementById("ppNo").textContent = `— ${fl.length} —`;
 document.title = `${YEAR} flights · Story`;
 
-/* ---------- legend: logo, count, line color (six busiest airlines) ---------- */
-document.getElementById("legend").innerHTML = counts.slice(0, 6).map(([a, n]) => `<div><span>${pill(a, 58, 232)}<span class="sw" style="background:${LINE[a]}"></span></span>×${n}</div>`).join("");
+/* ---------- legend: logo, count, line color; more than six airlines share the same space, a little smaller ---------- */
+const LC = (() => { let c = 3; while (c < 12 && (counts.length > c * 2) && Math.ceil(counts.length / c) * 3 / c > 2) c++; return c; })(), LS = 3 / LC;
+if (counts.length > 6) { const L = document.getElementById("legend").style; L.gridTemplateColumns = `repeat(${LC}, 1fr)`; L.gap = `${12 * LS}px ${16 * LS}px`; }
+document.getElementById("legend").innerHTML = counts.map(([a, n]) => `<div${LS < 1 ? ` style="font-size:${(30 * LS).toFixed(1)}px;gap:${10 * LS}px"` : ""}><span>${pill(a, Math.round(58 * LS), Math.round((LS < 1 ? 216 : 232) * LS))}<span class="sw" style="background:${LINE[a]}${LS < 1 ? `;height:${Math.max(2, 5 * LS)}px;margin-top:${6 * LS}px` : ""}"></span></span>×${n}</div>`).join("");
 
-/* ---------- passport stamps (first 14 flights, then the total) ---------- */
+/* ---------- passport stamps: every flight, then the total; busy years get smaller stamps in more columns ---------- */
 (function () {
   const inks = T.inks || ["#6f5a8c", "#a4524f", "#4f7a5c", "#46618f", "#a9743f", "#3f7c80"];
-  const items = fl.slice(0, 14).map(f => ({ f })).concat(fl.length ? [{ total: true }] : []);
-  document.getElementById("passport").insertAdjacentHTML("beforeend", items.map((it, k) => {
-    const col = k % 3, row = Math.floor(k / 3);
+  const items = fl.map(f => ({ f })).concat(fl.length ? [{ total: true }] : []);
+  let C = 3; while (C * Math.floor(5 * C / 3) < items.length) C++; const Z = 3 / C;
+  document.getElementById("passport").insertAdjacentHTML("beforeend", `<div class="stamps" style="${Z < 1 ? `position:absolute;left:0;top:${78 * (1 - Z)}px;width:${100 / Z}%;transform:scale(${Z});transform-origin:0 0` : ""}">` + items.map((it, k) => {
+    const col = k % C, row = Math.floor(k / C);
     const j = T.flat ? 0 : 1, x = 14 + col * 178 + j * (((k * 37) % 26) - 13), y = 78 + row * 164 + j * (((k * 53) % 30) - 15), rot = j * (((k * 47) % 30) - 15);
-    const ink = it.total ? inks[inks.length > 3 ? 3 : 0] : inks[k % inks.length], shape = it.total ? 0 : k % 3;
+    const ink = it.total ? inks[inks.length > 3 ? 3 : 0] : inks[k % inks.length], shape = it.total ? 0 : (k + (C % 3 ? 0 : Math.floor(k / C) * (C > 3))) % 3;
     const box = shape === 0 ? "width:168px;height:168px;border-radius:50%;border:5px double" : shape === 1 ? "width:184px;height:132px;border-radius:8px;border:5px double" : "width:190px;height:136px;border-radius:50%;border:4px solid";
     const body = it.total ? `<small>ENTRIES</small><b>${fl.length}</b><small>${nf(TOTAL)} MI</small>`
       : `<small>ARRIVED</small><b>${it.f.to}</b><small>${MON[it.f.land.getMonth()]} ${it.f.land.getDate()}, ${it.f.land.getFullYear()}</small><small>${it.f.air.toUpperCase().slice(0, 16)}</small>`;
@@ -269,19 +272,24 @@ document.getElementById("legend").innerHTML = counts.slice(0, 6).map(([a, n]) =>
     const [sw, sh] = shape === 0 ? [168, 168] : shape === 1 ? [184, 132] : [190, 136];
     const lx = T.flat ? 14 + col * 178 + (168 - sw) / 2 : x, ty = T.flat ? 78 + row * 164 + (168 - sh) / 2 : y;
     return `<div class="st" style="left:${lx}px;top:${ty}px;${box} ${ink};color:${ink};transform:rotate(${rot}deg)"><div>${body}</div></div>`;
-  }).join(""));
+  }).join("") + "</div>");
 })();
 
-/* ---------- receipt (up to 14 lines) ---------- */
+/* ---------- receipt: every flight. Up to 14 lines at full size, then smaller lines, then two or more columns ---------- */
 (function () {
   let h = 0, bars = ""; for (const ch of "flightlog" + YEAR) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   for (let i = 0; i < 60; i++) { h = (h * 1103515245 + 12345) >>> 0; bars += `<i style="display:inline-block;height:100%;margin-right:3px;background:#232323;width:${1 + (h >>> 28) % 4}px"></i>`; }
-  const shown = fl.length > 14 ? fl.slice(0, 13) : fl;
+  const n = fl.length, BH = 476, RW = document.getElementById("receipt").clientWidth - 2 * parseFloat(getComputedStyle(document.getElementById("receipt")).paddingLeft);
+  let cols = 1, z = 0; for (let c = 1; c <= 14; c++) { const k = Math.min(1, (RW - (c - 1) * 8) / c / (c === 1 ? 372 : 226), BH / Math.ceil(n / c) / (c === 1 ? 32 : 25)); if (k > z + .001) { z = k; cols = c; } }
+  const line = f => `<span>${pad(f.m + 1)}/${pad(f.day)}</span><span>${f.from}→${f.to}</span>`;
+  const rows = n <= 14 ? fl.map(f => `<div class="it">${line(f)}${pill(f.air, 34, 156, "box-shadow:none;justify-self:end")}<span>${nf(f.mi)}</span></div>`).join("")
+    : `<div style="height:${BH}px;display:grid;grid-auto-flow:column;grid-template-rows:repeat(${Math.ceil(n / cols)}, ${(BH / Math.ceil(n / cols)).toFixed(2)}px);grid-template-columns:repeat(${cols}, 1fr);column-gap:8px;font-size:${(19 * z).toFixed(2)}px;line-height:1;align-items:center">${fl.map(f => cols === 1
+      ? `<div style="display:grid;grid-template-columns:${62 * z}px ${96 * z}px 1fr ${54 * z}px;align-items:center">${line(f)}${pill(f.air, 30 * z, 156 * z, "box-shadow:none;justify-self:end")}<span style="text-align:right">${nf(f.mi)}</span></div>`
+      : `<div style="display:flex;justify-content:space-between;white-space:nowrap;border-left:${Math.max(1.5, 4 * z).toFixed(1)}px solid ${LINE[f.air]};padding-left:${(6 * z).toFixed(1)}px">${line(f)}<span>${nf(f.mi)}</span></div>`).join("")}</div>`;
   const who = ((LOG.name || "").trim().split(/\s+/)[0] || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); // first name, like a receipt
   document.getElementById("receipt").innerHTML = `
     <h2>FLIGHT LOG</h2><div class="c">${YEAR} · ITEMIZED${who ? " · " + who : ""}</div><div class="hr"></div>
-    ${shown.map(f => `<div class="it"><span>${pad(f.m + 1)}/${pad(f.day)}</span><span>${f.from}→${f.to}</span>${pill(f.air, 34, 156, "box-shadow:none;justify-self:end")}<span>${nf(f.mi)}</span></div>`).join("")}
-    ${fl.length > 14 ? `<div class="more">+ ${fl.length - 13} more flights</div>` : ""}
+    ${rows}
     <div class="hr"></div><div class="tot"><span>TOTAL MI</span><span>${nf(TOTAL)}</span></div>
     <div class="sub" style="margin-top:6px"><span>FLIGHTS</span><span>${fl.length}</span></div><div class="sub"><span>AIRLINES</span><span>${AIRS.length}</span></div><div class="sub"><span>AIRPORTS</span><span>${topAirports.length}</span></div>
     <div class="bc">${bars}</div><div class="c" style="color:#232323">THANK YOU FOR FLYING</div>`;
@@ -302,7 +310,7 @@ document.getElementById("pg").insertAdjacentHTML("afterbegin", `<svg class="cont
   <div class="ticket" style="position:absolute;top:196px;left:700px;width:350px;height:250px;transform:rotate(7deg);z-index:9;display:grid;grid-template-columns:1fr 70px;filter:drop-shadow(0 14px 18px rgba(0,0,0,.28))">
     <div style="background:#fbf8f1;border-radius:14px 0 0 14px;padding:18px 18px 16px;display:grid;align-content:space-between;font-family:'Inter Tight';color:#1d1d1f;border-right:3px dashed #cfc8b8">
       <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font:700 13px 'Inter Tight';letter-spacing:.22em">SEASON PASS</span><span style="font:700 13px 'Inter Tight';letter-spacing:.1em;color:#8a7f6a">${YEAR}</span></div>
-      <div style="font:400 64px/1 'Bebas Neue';letter-spacing:.02em">${fl.length} FLIGHT${fl.length === 1 ? "" : "S"}</div>
+      <div style="font:400 ${fl.length > 999 ? 48 : fl.length > 99 ? 55 : 64}px/64px 'Bebas Neue';letter-spacing:.02em;white-space:nowrap">${fl.length} FLIGHT${fl.length === 1 ? "" : "S"}</div>
       <div style="display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;font-size:11px;letter-spacing:.12em;color:#8a7f6a">
         <span>MILES<b style="display:block;font:400 26px 'Bebas Neue';color:#1d1d1f;letter-spacing:.02em">${nf(TOTAL)}</b></span>
         <span>AIRLINES<b style="display:block;font:400 26px 'Bebas Neue';color:#1d1d1f">${AIRS.length}</b></span>

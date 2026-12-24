@@ -33,8 +33,12 @@ const number = (el, n) => { const s = fmt(n); if (el.textContent !== s) el.textC
 const soft = (a, k = .2) => d3.interpolateLab(color(a), "#f3e6d6")(k);
 const plane = (s, c) => `<path d="${PLANE}" fill="${c}" transform="scale(${s})"/>`;
 
+// the departures board shows 14 flights at a time and flips through as many pages as the year needs
+const PAGES = Math.max(1, Math.ceil(F.length / 14)), PT = PAGES === 1 ? 1e9 : Math.max(450, Math.min(3400, 14000 / PAGES));
+const boardRows = p => { const L = F.slice(p * 14, p * 14 + 14); return L.map(f => `<div class="rw">${flap(MON[f.m] + " " + String(f.day).padStart(2, "0"))}${flap(f.from)}<svg viewBox="-11 -9 21 18"><path d="${PLANE}" fill="${d3.interpolateLab(onDark(color(f.air)), "#fff")(.25)}"/></svg>${flap(f.to, 'style="--fc:#f1cf8a"')}<span class="ok${f.up ? " up2" : ""}">${f.up ? "Soon" : "Landed"}</span></div>`).join("") + Array.from({ length: 14 - L.length }, () => `<div class="rw off">${blank("--- --")}${blank("---")}<span></span>${blank("---")}<span></span></div>`).join(""); };
+
 /* ---------- scenes: draw() returns HTML, tick(t, el) moves things; t is milliseconds since the scene opened ---------- */
-const SHOW = AIRS.slice(0, 6), SX = 50, SY = 102.5, OX = 30, OY = 19.5; // the loop between the two usual airports
+const SHOW = AIRS, SX = 50, SY = 102.5, OX = 30, OY = 19.5; // the loop between the two usual airports
 const SC = [
   { bg: "linear-gradient(#fbf6ed, #f3e8da)", fg: "#232842", lab: "Window seat", dur: 6000,
     draw: () => `<div class="win"><div class="pane"><div class="sun"></div>
@@ -42,21 +46,24 @@ const SC = [
       <svg class="wing" viewBox="0 0 200 90"><defs><linearGradient id="wg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fdf9f2"/><stop offset="1" stop-color="#b9bdd0"/></linearGradient></defs><path d="M200 84 L200 58 L40 22 Q32 21 35 26 L150 84 Z" fill="url(#wg)"/><path d="M200 66 L52 26 L58 31 L200 74 Z" fill="#8f97b3" opacity=".45"/><path d="M40 22 L29 5 Q28 2 32 3 L39 5 L55 25 Z" fill="#d9765a"/></svg><div class="shade"></div></div></div>
       <div class="cover up" style="--d:1.6s">${Y} <i>in the air</i></div>` },
 
-  { bg: "linear-gradient(#232a47, #1b2038)", fg: "#f6efe2", lab: "Departures", dur: 7800,
+  { bg: "linear-gradient(#232a47, #1b2038)", fg: "#f6efe2", lab: "Departures", dur: PAGES === 1 ? 7800 : 900 + PAGES * PT + 1200,
     draw: () => `<div class="ttl up">Departures</div><div class="board"><div class="hd"><span>Date</span><span>From</span><span></span><span>To</span><span></span></div>
-      ${F.slice(-14).map(f => `<div>${flap(MON[f.m] + " " + String(f.day).padStart(2, "0"))}${flap(f.from)}<svg viewBox="-11 -9 21 18"><path d="${PLANE}" fill="${d3.interpolateLab(onDark(color(f.air)), "#fff")(.25)}"/></svg>${flap(f.to, 'style="--fc:#f1cf8a"')}<span class="ok${f.up ? " up2" : ""}">${f.up ? "Soon" : "Landed"}</span></div>`).join("")}${Array.from({ length: Math.max(0, 14 - F.length) }, () => `<div class="off">${blank("--- --")}${blank("---")}<span></span>${blank("---")}<span></span></div>`).join("")}</div>
-      <div class="cap up" style="--d:${F.length > 6 ? 5 : 2.4}s">${UP ? `${F.length - UP} flown, ${UP} still to come` : F.length > 14 ? `The last 14 of ${F.length} flights, all safely landed` : F.length === 1 ? "One flight, safely landed" : `${F.length} flights, all safely landed`}</div>`,
-    tick: (t, el) => [...el.querySelectorAll(".board > div:not(.hd):not(.off)")].forEach((r, i) => { const s = t - 600 - i * 260; r.querySelectorAll(".flap").forEach((x, k) => spin(x, s - k * 90)); r.lastElementChild.style.opacity = s > 1000 ? 1 : 0; }) },
+${boardRows(0)}</div>
+      <div class="cap up" style="--d:${PAGES > 1 ? 1 : F.length > 6 ? 5 : 2.4}s">${UP ? `${F.length - UP} flown, ${UP} still to come` : F.length === 1 ? "One flight, safely landed" : `${F.length} flights, all safely landed`}</div>`,
+    tick: (t, el) => { const p = Math.max(0, Math.min(PAGES - 1, Math.floor((t - 500) / PT))), lt = t - 600 - p * PT, one = PAGES === 1, gap = one ? 260 : Math.min(130, PT * .03);
+      if ((el._p || 0) !== p) { el._p = p; el.querySelectorAll(".rw").forEach(r => r.remove()); el.querySelector(".board").insertAdjacentHTML("beforeend", boardRows(p)); }
+      el.querySelectorAll(".rw:not(.off)").forEach((r, i) => { const s = lt - i * gap; r.querySelectorAll(".flap").forEach((x, k) => spin(x, s - k * (one ? 90 : 15), one ? 7 : 3, one ? 55 : 8)); r.lastElementChild.style.opacity = s > (one ? 1000 : 260) ? 1 : 0; }); } },
 
   { bg: "#bcd2df", fg: "#232842", lab: "In the air", dur: 1400 + F.length * STEP + 1900,
     draw: () => MAP.html, tick: (t, el) => MAP.tick(t, el) },
 
   { bg: "linear-gradient(#f6d5c3, #efbfa8)", fg: "#232842", lab: "Baggage claim", dur: 6600,
-    draw: () => { const few = SHOW.length < 3, bag = ([a, n], i) => { const c = (LOG.airlines[a] || {}).code, h = soft(a, .16), dk = d3.interpolateLab(h, "#1b1f36")(.28), lt = d3.interpolateLab(h, "#ffffff")(.2);
-        return `<div class="bag" style="--d:${.35 + i * .16}s"><svg viewBox="0 0 100 124"><ellipse cx="50" cy="121" rx="42" ry="3.4" fill="#7a3f30" opacity=".22"/><path d="M36 25 V9 Q36 4 41 4 H59 Q64 4 64 9 V25" fill="none" stroke="#4b4f66" stroke-width="3"/><rect x="20" y="114" width="9" height="7" rx="3" fill="#34384f"/><rect x="71" y="114" width="9" height="7" rx="3" fill="#34384f"/><defs><linearGradient id="b${i}" x1="0" x2="1"><stop offset="0" stop-color="${lt}"/><stop offset=".35" stop-color="${h}"/><stop offset="1" stop-color="${dk}"/></linearGradient></defs><rect x="8" y="22" width="84" height="94" rx="13" fill="url(#b${i})"/><path d="M24 30 V108 M37 30 V108 M50 30 V108 M63 30 V108 M76 30 V108" stroke="${dk}" stroke-width="1.6" stroke-linecap="round" opacity=".55"/></svg>
+    draw: () => { let BC = 3; while (Math.ceil(SHOW.length / BC) * 47 * 86 / (BC * 30 - 4) > 104) BC++; // more airlines: more, smaller suitcases per row
+      const few = SHOW.length < 3, bag = ([a, n], i) => { const c = (LOG.airlines[a] || {}).code, h = soft(a, .16), dk = d3.interpolateLab(h, "#1b1f36")(.28), lt = d3.interpolateLab(h, "#ffffff")(.2);
+        return `<div class="bag" style="--d:${.35 + i * Math.min(.16, 1.6 / SHOW.length)}s"><svg viewBox="0 0 100 124"><ellipse cx="50" cy="121" rx="42" ry="3.4" fill="#7a3f30" opacity=".22"/><path d="M36 25 V9 Q36 4 41 4 H59 Q64 4 64 9 V25" fill="none" stroke="#4b4f66" stroke-width="3"/><rect x="20" y="114" width="9" height="7" rx="3" fill="#34384f"/><rect x="71" y="114" width="9" height="7" rx="3" fill="#34384f"/><defs><linearGradient id="b${i}" x1="0" x2="1"><stop offset="0" stop-color="${lt}"/><stop offset=".35" stop-color="${h}"/><stop offset="1" stop-color="${dk}"/></linearGradient></defs><rect x="8" y="22" width="84" height="94" rx="13" fill="url(#b${i})"/><path d="M24 30 V108 M37 30 V108 M50 30 V108 M63 30 V108 M76 30 V108" stroke="${dk}" stroke-width="1.6" stroke-linecap="round" opacity=".55"/></svg>
         <div class="lg">${window.LOGO_SRC && LOGO_SRC[c] ? `<img src="${LOGO_SRC[c]()}" alt="${esc(a)}">` : `<span style="font-size:${Math.min(3.4, (few ? 42 : 28) / Math.max(6, a.length)).toFixed(1)}cqw">${esc(a)}</span>`}</div><p>${n}</p></div>`; };
-      return `<div class="ttl up">${AIRS.length} <i>suitcase${AIRS.length === 1 ? "" : "s"}</i></div><div class="bags${few ? " few" : ""}">${SHOW.map(bag).join("")}</div>
-      <div class="cap up" style="--d:1.9s">${AIRS.length === 1 ? `${esc(AIRS[0][0])} all the way` : AIRS[0][1] === AIRS[1][1] ? `One for each airline${AIRS.length > 6 ? ", top 6 shown" : ""}` : `${esc(AIRS[0][0])} carried me most, ${AIRS[0][1]} times`}</div>`; } },
+      return `<div class="ttl up">${AIRS.length} <i>suitcase${AIRS.length === 1 ? "" : "s"}</i></div><div class="bags${few ? " few" : ""}"${BC > 3 ? ` style="right:auto;width:${BC * 30 - 4}cqw;transform:scale(${86 / (BC * 30 - 4)});transform-origin:0 0"` : ""}>${SHOW.map(bag).join("")}</div>
+      <div class="cap up" style="--d:1.9s">${AIRS.length === 1 ? `${esc(AIRS[0][0])} all the way` : AIRS[0][1] === AIRS[1][1] ? `One for each airline` : `${esc(AIRS[0][0])} carried me most, ${AIRS[0][1]} times`}</div>`; } },
 
   { bg: "linear-gradient(#d9d2e6, #c4bcd9)", fg: "#232842", lab: "The usual", dur: 1500 + RN * LAP + 2000, skip: RN < 2,
     draw: () => `<svg class="orbit" viewBox="0 0 100 177.8"><ellipse cx="${SX}" cy="${SY}" rx="${OX}" ry="${OY}" fill="none" stroke="#232842" stroke-opacity=".28" stroke-width=".45" stroke-dasharray="1.4 1.8" stroke-linecap="round"/><g id="pl">${plane(.62, "#232842")}</g></svg>
