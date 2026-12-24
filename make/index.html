@@ -16,7 +16,7 @@
 
 <meta name="description" content="Add your flights for any year and get an interactive flight log plus a 1080×1920 Instagram Story. No coding needed.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
-<script src="data.js?v=4"></script>
+<script src="data.js?v=5"></script>
 <style>
 /* The maker: numbered questions on the left, a live preview (Story picture or interactive log) on the right; stacks on phones. */
 :root { --bg: #eef1f5; --surface: #fff; --ink: #1d2b4a; --muted: #5d6b82; --line: #d9dee6; --amber: #e8a33a; --amber-ink: #8a5a12; --red: #b3202a;
@@ -313,13 +313,13 @@ function drawStyles() {
   $("styles").innerHTML = STYLES.map(([id, name, wall, card, acc, x = {}]) => {
     const box = (l, tp, w, h, bg, extra = "") => `<i style="left:${l}%;top:${tp}%;width:${w}%;height:${h}%;background:${bg};border-radius:${x.r ?? 3}px;border:${x.b || 0};box-shadow:${x.sh || "0 2px 4px rgba(0,0,0,.15)"};${extra}"></i>`;
     const dark = ["night", "neon", "blueprint"].includes(id), map = x.map || (dark ? "rgba(255,255,255,.1)" : "#d5e2ea"), line = dark ? "#fff" : "#1d2b4a";
-    const quiet = x.inks || ["#6f5a8c", "#a4524f", "#4f7a5c", "#46618f", "#a9743f", "#3f7c80"], inks = Array.from({ length: 6 }, (_, k) => quiet[k % quiet.length]);
+    const quiet = x.inks || ["#56607d", "#8c6661", "#5f7470"], inks = Array.from({ length: 6 }, (_, k) => quiet[k % quiet.length]);
     return `<button class="sty" type="button" role="radio" aria-checked="${(S.style || "americana") === id}" data-style="${id}">
     <span class="sw" style="background:${wall}">
       ${x.ink ? `<i style="left:9%;top:4%;width:44%;height:4%;background:${x.ink};border-radius:${x.r ? 9 : 0}px"></i>` : ""}<i style="left:9%;top:${x.ink ? 10 : 6}%;width:${x.ink ? 34 : 46}%;height:${x.ink ? 4.5 : 6}%;background:${acc};border-radius:${x.r ? 9 : x.ink ? 0 : 3}px"></i>
       ${box(8, 17, 84, 31, card)}
-      <svg viewBox="0 0 84 40" preserveAspectRatio="none" style="position:absolute;left:11%;top:18.7%;width:78%;height:20%"><rect width="84" height="40" rx="${Math.min(4, x.r ?? 2)}" fill="${map}"/><path d="M20 8 Q10 18 18 28 M20 8 Q28 18 18 28" fill="none" stroke="${dark ? "#d59a94" : "#b9635b"}" stroke-width="1.5"/><path d="M18 28 Q40 12 66 32" fill="none" stroke="${dark ? "#a3bdd3" : "#5f86ab"}" stroke-width="1.5"/><g fill="${line}"><circle cx="20" cy="8" r="2.2"/><circle cx="18" cy="28" r="2.2"/><circle cx="66" cy="32" r="2.2"/></g></svg>
-      <span class="chips">${["#b9635b", "#d3a95c", "#6f9fae"].map(c => `<b style="background:${c}"></b>`).join("")}</span>
+      <svg viewBox="0 0 84 40" preserveAspectRatio="none" style="position:absolute;left:11%;top:18.7%;width:78%;height:20%"><rect width="84" height="40" rx="${Math.min(4, x.r ?? 2)}" fill="${map}"/><path d="M20 8 Q10 18 18 28 M20 8 Q28 18 18 28" fill="none" stroke="${dark ? "#c9aaa6" : "#9a7572"}" stroke-width="1.5"/><path d="M18 28 Q40 12 66 32" fill="none" stroke="${dark ? "#a9b8c6" : "#6d7f95"}" stroke-width="1.5"/><g fill="${line}"><circle cx="20" cy="8" r="2.2"/><circle cx="18" cy="28" r="2.2"/><circle cx="66" cy="32" r="2.2"/></g></svg>
+      <span class="chips">${["#9a7572", "#a8987a", "#74858f"].map(c => `<b style="background:${c}"></b>`).join("")}</span>
       ${box(6, 52, 50, 42, x.pp || (id === "night" ? "#e6e8ef" : "#e9eef0"))}
       <span class="stamps">${inks.map((c, k) => `<b style="border-color:${c};border-radius:${k % 3 === 1 ? 2 : 50}${k % 3 === 1 ? "px" : "%"};transform:rotate(${x.r === undefined || x.r === 0 ? (k * 47) % 30 - 15 : 0}deg)"></b>`).join("")}</span>
       ${box(60, 54, 34, 40, x.rc || "#fff")}

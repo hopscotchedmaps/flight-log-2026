@@ -48,6 +48,7 @@ html.embed .frame { width: min(100vw, 100dvh * 9 / 16); }
 /* 4 · baggage claim */
 .bags { position: absolute; left: 7cqw; right: 7cqw; top: 50cqw; display: flex; flex-wrap: wrap; justify-content: center; gap: 9cqw 4cqw; } .bag { position: relative; width: 26cqw; text-align: center; animation: roll 1.5s cubic-bezier(.16,.8,.2,1) both; animation-delay: var(--d); } @keyframes roll { from { opacity: 0; transform: translateX(90cqw); } }
 .bag svg { display: block; width: 100%; overflow: visible; } .bag .lg { position: absolute; left: 3.6cqw; right: 3.6cqw; top: 18.6cqw; height: 7.6cqw; border-radius: 1.3cqw; background: #fffdf9; box-shadow: 0 .4cqw 1.2cqw rgba(40,30,40,.18); } .bag .lg img { position: absolute; inset: 1.1cqw 1.5cqw; width: calc(100% - 3cqw); height: calc(100% - 2.2cqw); object-fit: contain; } .bag .lg span { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; white-space: nowrap; color: var(--ink); font-weight: 600; font-family: var(--sans); }
+.bag .tg { background: none; box-shadow: none; left: 2.6cqw; right: 2.6cqw; height: 7.4cqw; filter: drop-shadow(0 .4cqw .8cqw rgba(40,30,40,.3)); } .bags.few .tg { left: 4cqw; right: 4cqw; }
 .bag p { font: 400 7cqw/1 var(--serif); margin-top: 2.6cqw; } .bags.few .bag { width: 40cqw; } .bags.few .lg { left: 5.6cqw; right: 5.6cqw; top: 28.6cqw; height: 11.6cqw; } .bags.few p { font-size: 9cqw; }
 
 /* 5 · the usual */

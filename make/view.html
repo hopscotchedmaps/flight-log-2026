@@ -15,7 +15,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://roamfolio.github.io/flight-log-2026/make/og.jpg">
 
-<script src="data.js?v=4"></script>
+<script src="data.js?v=5"></script>
 <script>
 // the visitor's own flights: from a shared link (#a=...) or what they last entered in the maker
 (function () {
@@ -366,15 +366,14 @@ const FLIGHTS = LOG.flights.map(f => ({ ...f })).sort((a, b) => (a.d + (a.t || "
 const DEFAULT_COLORS = ["#E3132C", "#0B2A7A", "#F5A800", "#1FA0C0", "#2E8B57", "#0078D2", "#7a4bb3", "#c2410c", "#0f766e", "#be185d"];
 const AL = {}, LINE = {};
 [...new Set(FLIGHTS.map(f => f.air))].forEach((name, k) => { const a = (LOG.airlines || {})[name] || {}; AL[name] = { c: a.code || name }; LINE[name] = a.color || DEFAULT_COLORS[k % DEFAULT_COLORS.length]; });
-const hasLogo = air => !!(window.LOGO_SRC && LOGO_SRC[AL[air].c]);
-const logoPill = (air, h, w, extra = "") => hasLogo(air) ? LOGO_PILL(AL[air].c, h, w, extra)
-  : `<span class="logo" style="display:inline-grid;place-items:center;width:${w}px;height:${h}px;border-radius:${Math.round(h * .3)}px;background:#fff;box-shadow:0 0 0 1.5px rgba(0,0,0,.1);color:#1d2b4a;font:700 ${Math.round(h * .42)}px var(--body);flex:none;vertical-align:middle;${extra}">${air}</span>`;
+// every airline gets a mini boarding-pass tag in its line color (flTag, in data.js)
+const logoPill = (air, h, w, extra = "") => flTag(air, LINE[air], { w, h, attrs: `style="display:inline-block;vertical-align:middle;flex:none;width:${w}px;height:${h}px;${extra}"` });
 document.getElementById("eyebrow").textContent = (LOG.name ? LOG.name + " · " : "") + "Flight log";
 document.getElementById("yr").textContent = YEAR;
 document.title = `${YEAR} in the Air`;
 document.getElementById("foot").textContent = LOG.footer || "Compiled automatically from flight confirmation emails. Distances are great-circle miles between airports.";
 document.getElementById("legendAir").innerHTML = Object.keys(AL).map(a => `<span><i style="border-top-color:${LINE[a]}"></i>${a}</span>`).join("");
-const badge = name => logoPill(name, 26, 92, "margin-right:6px");
+const badge = name => logoPill(name, 28, 104, "margin-right:4px");
 const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 
 // Live status: a flight counts as "flown" only after it has landed (arrival airport's local time).
@@ -413,6 +412,8 @@ const fmt = n => Math.round(n).toLocaleString("en-US");
 
 /* ---------- board ---------- */
 const usedAirports = [...new Set(FLIGHTS.flatMap(f => [f.from, f.to]))];
+const crowded = usedAirports.length > 6 || (usedAirports.length && Math.max(...usedAirports.map(c => AIRPORTS[c].lon)) - Math.min(...usedAirports.map(c => AIRPORTS[c].lon)) > 90); // many airports, or a world map: short labels only
+const cardBoxes = []; // where route cards already sit on the map
 (function board() {
   const flown = FLIGHTS.filter(f => !f.up), up = FLIGHTS.filter(f => f.up);
   const total = FLIGHTS.reduce((s, f) => s + f.mi, 0);
@@ -486,11 +487,15 @@ const svg = document.getElementById("map");
     const M = [.25 * A[0] + .5 * C0[0] + .25 * B[0], .25 * A[1] + .5 * C0[1] + .25 * B[1]];
     const airs = {}; fl.forEach(f => airs[f.air] = (airs[f.air] || 0) + 1);
     const list = Object.entries(airs).sort((x, y) => y[1] - x[1]);
-    const w = 24 + list.length * 104, h = 92;
-    if (ri >= 4 || usedAirports.length > 6) return; // label the four busiest routes only; on maps with many airports, none
+    const w = Math.max(222, 24 + list.length * 104), h = 92;
+    if (ri >= 4 || crowded) return; // label the four busiest routes only; on maps with many airports, none
     const ox = nx * 70, oy = ny * 70;
     let x = M[0] + ox - (ox < 0 ? w : 0), y = M[1] + oy - h / 2;
     x = Math.max(8, Math.min(W - w - 8, x)); y = Math.max(8, Math.min(H - h - 8, y));
+    { // move the card aside if it would cover a city name or another card
+      const hits = (X, Y) => [...cardBoxes, ...usedAirports.map(c => { const [ax, ay] = pt(c), R = ax < W - 170; return [R ? ax - 16 : ax - 140, ay - 38, R ? ax + 140 : ax + 16, ay + 22]; })].reduce((s, b) => s + Math.max(0, Math.min(X + w, b[2]) - Math.max(X, b[0])) * Math.max(0, Math.min(Y + h, b[3]) - Math.max(Y, b[1])), 0);
+      let best = [hits(x, y) * 4, x, y]; if (best[0]) for (let r = 30; r <= 270; r += 30) for (let k = 0; k < 12; k++) { const X = Math.max(8, Math.min(W - w - 8, x + r * Math.cos(k * Math.PI / 6))), Y = Math.max(8, Math.min(H - h - 8, y + r * Math.sin(k * Math.PI / 6))), s = hits(X, Y) * 4 + r; if (s < best[0]) best = [s, X, Y]; }
+      [, x, y] = best; cardBoxes.push([x - 6, y - 6, x + w + 6, y + h + 6]); }
     labels.append("line").attr("x1", Math.max(x, Math.min(x + w, M[0]))).attr("y1", Math.max(y, Math.min(y + h, M[1]))).attr("x2", M[0]).attr("y2", M[1]).attr("stroke", "var(--muted)").attr("stroke-dasharray", "3 5");
     const g = labels.append("g").attr("transform", `translate(${x},${y})`);
     g.append("rect").attr("width", w).attr("height", h).attr("rx", 12).attr("fill", "var(--surface)").attr("stroke", "var(--line)").attr("stroke-width", 1.5);
@@ -498,13 +503,11 @@ const svg = document.getElementById("map");
     g.append("text").attr("x", w - 14).attr("y", 30).attr("text-anchor", "end").attr("font-family", "var(--mono)").attr("font-size", 15).attr("fill", "var(--muted)").text(`${fl.length} flight${fl.length > 1 ? "s" : ""}`);
     list.forEach(([air, n], j) => {
       const bx = 12 + j * 104;
-      g.append("rect").attr("x", bx).attr("y", 44).attr("width", 96).attr("height", 34).attr("rx", 9).attr("fill", "#fff").attr("stroke", LINE[air]).attr("stroke-width", 2);
-      if (hasLogo(air)) g.append("image").attr("href", LOGO_SRC[AL[air].c]()).attr("x", bx + 8).attr("y", 50).attr("width", 80).attr("height", 22).attr("preserveAspectRatio", "xMidYMid meet");
-      else g.append("text").attr("x", bx + 48).attr("y", 66).attr("text-anchor", "middle").attr("font-family", "var(--body)").attr("font-weight", 700).attr("font-size", 14).attr("fill", "#1d2b4a").text(air);
+      g.append("g").attr("transform", `translate(${bx},44)`).html(flTag(air, LINE[air], { w: 96, h: 32 }));
       if (n > 1) { g.append("circle").attr("cx", bx + 94).attr("cy", 46).attr("r", 11).attr("fill", "var(--ink)"); g.append("text").attr("x", bx + 94).attr("y", 51).attr("text-anchor", "middle").attr("font-family", "var(--mono)").attr("font-size", 13).attr("font-weight", 700).attr("fill", "var(--surface)").text(n); }
     });
   });
-  const many = usedAirports.length > 6, spots = many ? PLACE_LABELS(usedAirports.map(pt), 46, 28, 15, W, H) : null; // many airports: codes only, spread out
+  const many = crowded, spots = many ? PLACE_LABELS(usedAirports.map(pt), 46, 28, 15, W, H) : null; // many airports: codes only, spread out
   usedAirports.forEach((c, ci) => { const a = AIRPORTS[c];
     const [x, y] = pt(c);
     // label on the side with more room; nudge down if another airport sits just above
@@ -647,7 +650,7 @@ document.getElementById("cardsN").textContent = `${new Set(FLIGHTS.map(f => f.ai
   const byAir = {}; FLIGHTS.forEach(f => { (byAir[f.air] = byAir[f.air] || []).push(f); });
   document.getElementById("cards").innerHTML = Object.entries(byAir).sort((x, y) => y[1].length - x[1].length).map(([air, fs]) => {
     const r = fs.length >= 3 ? "common" : fs.length === 2 ? "uncommon" : "rare";
-    return `<div class="tcard"><span class="rar ${r}">${r}</span>${logoPill(air, 34, 118)}<b>×${fs.length}</b><small>${fmt(fs.reduce((s, f) => s + f.mi, 0))} mi · ${fs.filter(f => !f.up).length} flown</small></div>`;
+    return `<div class="tcard"><span class="rar ${r}">${r}</span>${logoPill(air, 34, 126, "max-width:100%")}<b>×${fs.length}</b><small>${fmt(fs.reduce((s, f) => s + f.mi, 0))} mi · ${fs.filter(f => !f.up).length} flown</small></div>`;
   }).join("");
 })();
 (function routes() {
