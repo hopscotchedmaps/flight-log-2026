@@ -15,7 +15,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://roamfolio.github.io/flight-log-2026/make/og.jpg">
 
-<script src="data.js?v=5"></script>
+<script src="data.js?v=6"></script>
 <script>
 // the visitor's own flights: from a shared link (#a=...) or what they last entered in the maker
 (function () {
@@ -320,7 +320,7 @@ footer { font-size: 12px; color: var(--muted); max-width: 70ch; }
     <section class="storycard" id="story" aria-label="Your Instagram story">
       <div class="colhead"><h2>Your story</h2>
         <div class="seg storytabs" role="group" aria-label="Story view"><button type="button" data-sv="pic" aria-pressed="true">Picture</button><button type="button" data-sv="anim" aria-pressed="false">Animated</button></div></div>
-      <div class="storybox" id="storyBox"><iframe id="storyPicFrame" title="Your Instagram Story picture" tabindex="-1"></iframe><iframe id="storyAnim" title="Your animated story" hidden></iframe></div>
+      <div class="storybox" id="storyBox"><iframe id="storyPicFrame" aria-label="Your Instagram Story picture" tabindex="-1"></iframe><iframe id="storyAnim" aria-label="Your animated story" hidden></iframe></div>
       <div class="storyfoot" id="picFoot"><button type="button" id="dlStory">Download picture ⬇</button><span id="dlMsg" role="status"></span></div>
       <div class="storyfoot" id="animFoot" hidden>Tap to advance · hold to pause</div>
       <div class="sharebox"><span>Post to social media</span><div class="share" id="pictureBar"></div></div>
@@ -493,7 +493,7 @@ const svg = document.getElementById("map");
     let x = M[0] + ox - (ox < 0 ? w : 0), y = M[1] + oy - h / 2;
     x = Math.max(8, Math.min(W - w - 8, x)); y = Math.max(8, Math.min(H - h - 8, y));
     { // move the card aside if it would cover a city name or another card
-      const hits = (X, Y) => [...cardBoxes, ...usedAirports.map(c => { const [ax, ay] = pt(c), R = ax < W - 170; return [R ? ax - 16 : ax - 140, ay - 38, R ? ax + 140 : ax + 16, ay + 22]; })].reduce((s, b) => s + Math.max(0, Math.min(X + w, b[2]) - Math.max(X, b[0])) * Math.max(0, Math.min(Y + h, b[3]) - Math.max(Y, b[1])), 0);
+      const hits = (X, Y) => [...cardBoxes, ...usedAirports.map(c => { const [ax, ay] = pt(c), R = ax < W - 170; return [R ? ax - 16 : ax - 140, ay - 38, R ? ax + 140 : ax + 16, ay + 54]; })].reduce((s, b) => s + Math.max(0, Math.min(X + w, b[2]) - Math.max(X, b[0])) * Math.max(0, Math.min(Y + h, b[3]) - Math.max(Y, b[1])), 0);
       let best = [hits(x, y) * 4, x, y]; if (best[0]) for (let r = 30; r <= 270; r += 30) for (let k = 0; k < 12; k++) { const X = Math.max(8, Math.min(W - w - 8, x + r * Math.cos(k * Math.PI / 6))), Y = Math.max(8, Math.min(H - h - 8, y + r * Math.sin(k * Math.PI / 6))), s = hits(X, Y) * 4 + r; if (s < best[0]) best = [s, X, Y]; }
       [, x, y] = best; cardBoxes.push([x - 6, y - 6, x + w + 6, y + h + 6]); }
     labels.append("line").attr("x1", Math.max(x, Math.min(x + w, M[0]))).attr("y1", Math.max(y, Math.min(y + h, M[1]))).attr("x2", M[0]).attr("y2", M[1]).attr("stroke", "var(--muted)").attr("stroke-dasharray", "3 5");
@@ -507,7 +507,7 @@ const svg = document.getElementById("map");
       if (n > 1) { g.append("circle").attr("cx", bx + 94).attr("cy", 46).attr("r", 11).attr("fill", "var(--ink)"); g.append("text").attr("x", bx + 94).attr("y", 51).attr("text-anchor", "middle").attr("font-family", "var(--mono)").attr("font-size", 13).attr("font-weight", 700).attr("fill", "var(--surface)").text(n); }
     });
   });
-  const many = crowded, spots = many ? PLACE_LABELS(usedAirports.map(pt), 46, 28, 15, W, H) : null; // many airports: codes only, spread out
+  const at = usedAirports.map(pt), many = crowded || at.some((a, i) => at.some((b, j) => j > i && Math.hypot(a[0] - b[0], a[1] - b[1]) >= 90 && Math.abs(a[0] - b[0]) < 250 && Math.abs(a[1] - b[1]) < 46)), spots = many ? PLACE_LABELS(usedAirports.map(pt), 46, 28, 15, W, H) : null; // many airports: codes only, spread out
   usedAirports.forEach((c, ci) => { const a = AIRPORTS[c];
     const [x, y] = pt(c);
     // label on the side with more room; nudge down if another airport sits just above

@@ -1,5 +1,5 @@
 /* The animated "trip through the airport" story, shared by story.html (my 2026) and make/anim.html (visitors' own flights).
-   Needs window.FLIGHT_LOG, logos.js, US + WORLD map data, d3 and topojson. window.STORY_MAKE = link for the last button (leave out to hide it). */
+   Needs window.FLIGHT_LOG, logos.js, US + WORLD map data, d3 and topojson. window.STORY_LOG and window.STORY_MAKE = links for the last buttons (leave out to hide them). */
 const LOG = window.FLIGHT_LOG, AP = LOG.airports, Y = LOG.year, reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const MON = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"], fmt = n => Math.round(n).toLocaleString("en-US"), s1 = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`); // names can come from a shared link: always plain text
@@ -87,7 +87,7 @@ ${boardRows(0)}</div>
     draw: () => `${reduce ? "" : Array.from({ length: 22 }, (_, i) => `<i class="conf" style="left:${(i * 31 + 3) % 100}%;background:${["#f8e3b4", "#d9765a", "#c4bcd9", "#fffaf0", "#9fbccd"][i % 5]};animation-delay:-${(i * .83) % 7}s;animation-duration:${6 + i % 5 * .9}s;scale:${.7 + i % 3 * .3}"></i>`).join("")}
       <div class="ttl up">${UP ? "So far, <i>so good</i>" : "What <i>a year</i>"}</div><div class="pass"><header><span>Boarding pass</span><span>${Y}</span></header><h3 style="font-size:${Math.min(17, 66 / (Math.max(1, who.length) * .47)).toFixed(1)}cqw">${esc(who)}</h3>
       <dl><div><dt>Miles</dt><dd>${fmt(TOTAL)}</dd></div><div><dt>Flights</dt><dd>${F.length}</dd></div><div><dt>Airlines</dt><dd>${AIRS.length}</dd></div><div><dt>Home base</dt><dd>${PORTS[0][0]}</dd></div><div><dt>Airports</dt><dd>${PORTS.length}</dd></div><div><dt>Red-eyes</dt><dd>${RED}</dd></div></dl><div class="cut"></div><div class="code"></div></div>
-      <div class="acts">${window.STORY_MAKE ? `<a class="up" style="--d:1.2s" href="${STORY_MAKE}" target="_blank" rel="noopener">Make yours</a>` : ""}<button class="up" style="--d:1.4s" id="again" type="button">Watch again</button></div>` },
+      <div class="acts">${window.STORY_LOG ? `<a class="up" style="--d:1.1s" id="toLog" href="${STORY_LOG}">See my flight log</a>` : ""}<div class="row2 up" style="--d:1.3s">${window.STORY_MAKE ? `<a href="${STORY_MAKE}" target="_blank" rel="noopener">Make yours</a>` : ""}<button id="again" type="button">Watch again</button></div></div>` },
 ].filter(s => !s.skip);
 if (!F.length) SC.splice(0, SC.length, { bg: "linear-gradient(#cfdfe8, #f3d9c6)", fg: "#232842", lab: "Ready for takeoff", dur: 0, draw: () => `<div class="ttl up" style="top:74cqw;text-align:center">Ready for <i>takeoff</i></div><div class="cap up" style="--d:.6s;text-align:center">Add a flight to begin</div><svg class="up" style="position:absolute;left:40cqw;top:108cqw;width:20cqw" viewBox="-12 -10 23 20">${plane(1, "#232842")}</svg>` });
 
@@ -114,6 +114,11 @@ const $ = id => document.getElementById(id), frame = $("frame"), stage = $("stag
 $("ini").textContent = (first[0] || "✈").toUpperCase(); $("nm").textContent = first.toLowerCase() || "my flights"; $("bars").innerHTML = SC.map(() => "<span><i></i></span>").join("");
 const fills = [...$("bars").querySelectorAll("i")]; let cur = -1, t = 0, last = 0, paused = false, el = null;
 const fitTitle = el => el.querySelectorAll(".ttl, .cover").forEach(x => { const k = x.clientWidth / x.scrollWidth; if (k < 1) x.style.fontSize = parseFloat(getComputedStyle(x).fontSize) * k * .98 + "px"; });
+// "See my flight log": inside the flight log page, scroll up to its map; inside the maker, switch to the log preview; on its own, follow the link
+function openLog(e) {
+  if (window.self === window.top) return;
+  try { const P = window.parent.document, tab = P.getElementById("tLog"), map = P.querySelector(".mapcard"); if (tab) tab.click(); else if (map) { const y = map.getBoundingClientRect().top; map.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }); setTimeout(() => { if (Math.abs(map.getBoundingClientRect().top - y) < 5) map.scrollIntoView(); }, 450); } else { e.currentTarget.target = "_top"; return; } e.preventDefault(); } catch (x) { e.currentTarget.target = "_top"; }
+}
 function show(i) {
   i = Math.max(0, Math.min(SC.length - 1, i)); const s = SC[i], old = el, back = i < cur; cur = i; t = 0;
   el = document.createElement("div"); el.className = "scene " + (s.cls || ""); el.style.cssText = `--bg:${s.bg};--fg:${s.fg};--wx:${back ? "12%" : "88%"}`; el.innerHTML = s.draw(); stage.append(el); fitTitle(el);
@@ -121,6 +126,7 @@ function show(i) {
     // the old scene empties first (its background stays), then the new one fades in: the two are never readable at once
     [...old.children].forEach(c => c.animate([{ opacity: getComputedStyle(c).opacity }, { opacity: 0 }], { duration: reduce ? 1 : 200, easing: "ease-out", fill: "forwards" })); setTimeout(() => old.remove(), 900); }
   frame.classList.toggle("end", !s.dur); frame.style.setProperty("--bg", s.bg); frame.style.setProperty("--fg", s.fg); $("lab").textContent = s.lab; fills.forEach((f, j) => f.style.width = j < i ? "100%" : "0");
+  const log = el.querySelector("#toLog"); if (log) log.onclick = openLog;
   const again = el.querySelector("#again"); if (again) again.onclick = () => { setPaused(false); show(0); };
   if (reduce) t = 1e5; if (s.tick) s.tick(t, el); if (reduce) t = 0;
 }

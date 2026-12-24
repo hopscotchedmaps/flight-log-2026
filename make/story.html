@@ -10,7 +10,7 @@
 <script src="../pictures/us-states.js"></script>
 <script>window.LOGO_BASE = "../pictures/logos-official/";</script>
 <script src="../pictures/logos.js?v=4"></script>
-<script src="data.js?v=5"></script>
+<script src="data.js?v=6"></script>
 <style>
 /* The Dec 20 "Americana" Instagram Story (1080×1920), drawn from anyone's flights: pinned map with one line per flight,
    season-pass ticket, license plate, shield, airport patches, passport stamps and an itemized receipt. */
@@ -398,7 +398,7 @@ window.ready = document.fonts.ready.then(() => {
     o.left = o.p[0] > W - 190 || (near && near.p[0] > o.p[0]);
     o.dy = near && !o.left && near.p[1] < o.p[1] ? 30 : -14;
   });
-  const busy = P.length > 5 || wide; // many airports: codes only, so labels don't pile up
+  const spot = P.map(o => o.p), busy = P.length > 5 || wide || spot.some((a, i) => spot.some((b, j) => j > i && Math.hypot(a[0] - b[0], a[1] - b[1]) >= 90 && Math.abs(a[0] - b[0]) < 250 && Math.abs(a[1] - b[1]) < 46)); // many airports: codes only, so labels don't pile up
   const spots = busy ? PLACE_LABELS(P.map(o => o.p), T.font === "Unbounded" || T.font === "Silkscreen" ? 78 : 58, T.font ? 28 : 38, 17, W, H) : null;
   P.forEach(({ c, p: [x, y], left, dy }, i) => {
     svg.append("circle").attr("cx", x).attr("cy", y).attr("r", 10).attr("fill", T.dotFill).attr("stroke", T.dotStroke).attr("stroke-width", 4);

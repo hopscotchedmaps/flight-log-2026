@@ -16,7 +16,7 @@
 
 <meta name="description" content="Add your flights for any year and get an interactive flight log plus a 1080×1920 Instagram Story. No coding needed.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
-<script src="data.js?v=5"></script>
+<script src="data.js?v=6"></script>
 <style>
 /* The maker: numbered questions on the left, a live preview (Story picture or interactive log) on the right; stacks on phones. */
 :root { --bg: #eef1f5; --surface: #fff; --ink: #1d2b4a; --muted: #5d6b82; --line: #d9dee6; --amber: #e8a33a; --amber-ink: #8a5a12; --red: #b3202a;
@@ -233,9 +233,9 @@ input[type=date], input[type=time] { min-height: 46px; }
       <button class="tab" role="tab" id="tAnim" aria-selected="false">Animated story</button>
       <button class="tab" role="tab" id="tLog" aria-selected="false">Interactive log</button>
     </div>
-    <div class="stage" id="stage"><iframe id="pv" title="Story preview" tabindex="-1"></iframe></div>
-    <div class="animstage" id="animStage" hidden><iframe id="av" title="Animated story preview"></iframe></div>
-    <iframe class="logframe" id="lv" title="Interactive flight log preview" hidden></iframe>
+    <div class="stage" id="stage"><iframe id="pv" aria-label="Story preview" tabindex="-1"></iframe></div>
+    <div class="animstage" id="animStage" hidden><iframe id="av" aria-label="Animated story preview"></iframe></div>
+    <iframe class="logframe" id="lv" aria-label="Interactive flight log preview" hidden></iframe>
   </aside>
   <footer style="grid-column:1/-1;font-size:13px;color:var(--muted)"><b>© 2026 Rebecca Wu. All rights reserved. Please don't copy or republish this design or code without permission.</b> The flight log and pictures you make here are yours to share.</footer>
 </div>

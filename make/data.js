@@ -233,21 +233,17 @@
     return { year, name, style: style || "americana", flights: fl.map(([d, from, to, air, no, dep, arr, plus]) => ({ d, from, to, air, no, dep, arr, ...(Number.isInteger(plus) && Math.abs(plus) < 3 ? { plus } : {}) })) };
   };
 
-  // ---------- airline tags: a mini cream boarding pass with a thin strip in the airline's (dusty) color ----------
-  // flTag("Delta", "#E3132C", { w, h, attrs, edge }) -> an <svg>: big two-letter code on the stub, a perforated line with notches, the name beside it.
-  // An airline we have no code for gets the same ticket with just its name.
+  // ---------- airline tags: a small cream ticket with the airline's name and a thin strip in its (dusty) color ----------
+  // flTag("Delta", "#9c6468", { w, h, attrs, edge }) -> an <svg>; long names wrap onto two lines
   const X = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-  window.flTagCode = name => L[name] ? L[name][0] : ""; // only real airline codes, never made up
   window.flTag = (name, color, { w = 160, h = 40, attrs = "", edge = "" } = {}) => {
-    const c = /^#[0-9a-f]{6}$/i.test(color) ? color : "#6b7280", W = 40 * w / h, code = flTagCode(name), S = code ? 46 : 10, N = 3.6, R = 5; // drawn 40 units tall
-    const ink = "#2b3147", paper = "#fbf7ee";
-    const room = W - S - 13, words = String(name).trim().split(/\s+/), wide = s => [...s].reduce((n, ch) => n + (/[MWmw]/.test(ch) ? .92 : /[A-Z]/.test(ch) ? .7 : /[iljtfr' ]/.test(ch) ? .37 : .62), 0);
-    let lines = [words.join(" ")], fs = Math.min(17, room / wide(lines[0]));
+    const c = /^#[0-9a-f]{6}$/i.test(color) ? color : "#6b7280", W = 40 * w / h, R = 5, left = 16; // drawn 40 units tall
+    const room = W - left - 8, words = String(name).trim().split(/\s+/), wide = s => [...s].reduce((n, ch) => n + (/[MWmw]/.test(ch) ? .92 : /[A-Z]/.test(ch) ? .7 : /[iljtfr' ]/.test(ch) ? .37 : .62), 0);
+    let lines = [words.join(" ")], fs = Math.min(19, room / wide(lines[0]));
     for (let i = 1; i < words.length; i++) { const two = [words.slice(0, i).join(" "), words.slice(i).join(" ")], f = Math.min(14.5, room / Math.max(...two.map(wide))); if (f > fs * 1.12) { fs = f; lines = two; } }
-    const shape = code ? `M${R} 0 H${S - N} A${N} ${N} 0 0 0 ${S + N} 0 H${W - R} Q${W} 0 ${W} ${R} V${40 - R} Q${W} 40 ${W - R} 40 H${S + N} A${N} ${N} 0 0 0 ${S - N} 40 H${R} Q0 40 0 ${40 - R} V${R} Q0 0 ${R} 0 Z` : `M${R} 0 H${W - R} Q${W} 0 ${W} ${R} V${40 - R} Q${W} 40 ${W - R} 40 H${R} Q0 40 0 ${40 - R} V${R} Q0 0 ${R} 0 Z`;
-    return `<svg class="atag" viewBox="0 0 ${W.toFixed(2)} 40" width="${w}" height="${h}" role="img" aria-label="${X(name)}" ${attrs}><path d="${shape}" fill="${paper}" stroke="${edge || "#cfc6b6"}" stroke-width="1"/><path d="M${R} 0 H7 V40 H${R} Q0 40 0 ${40 - R} V${R} Q0 0 ${R} 0 Z" fill="${c}"/>`
-      + (code ? `<path d="M${S} 7.5 V32.5" stroke="${ink}" stroke-opacity=".3" stroke-width="1.1" stroke-dasharray="2 2.6"/><text x="${S / 2 + 3.4}" y="${/[MW]/.test(code) ? 29.4 : 30.8}" text-anchor="middle" font-family="'Big Shoulders Display', Impact, sans-serif" font-weight="800" font-size="${/[MW]/.test(code) ? 26.5 : 31}" letter-spacing=".4" fill="${ink}">${X(code)}</text>` : "")
-      + lines.map((s, i) => `<text x="${S + 7.5}" y="${(20 + fs * .35 + (i - (lines.length - 1) / 2) * fs * 1.08).toFixed(2)}" font-family="'IBM Plex Sans', 'Inter Tight', 'Instrument Sans', sans-serif" font-weight="600" font-size="${fs.toFixed(2)}" fill="${ink}">${X(s)}</text>`).join("") + `</svg>`;
+    const edgePath = `M${R} 0 H${W - R} Q${W} 0 ${W} ${R} V${40 - R} Q${W} 40 ${W - R} 40 H${R} Q0 40 0 ${40 - R} V${R} Q0 0 ${R} 0 Z`;
+    return `<svg class="atag" viewBox="0 0 ${W.toFixed(2)} 40" width="${w}" height="${h}" role="img" aria-label="${X(name)}" ${attrs}><path d="${edgePath}" fill="#fbf7ee" stroke="${edge || "#cfc6b6"}" stroke-width="1"/><path d="M${R} 0 H7 V40 H${R} Q0 40 0 ${40 - R} V${R} Q0 0 ${R} 0 Z" fill="${c}"/>`
+      + lines.map((s, i) => `<text x="${left}" y="${(20 + fs * .35 + (i - (lines.length - 1) / 2) * fs * 1.08).toFixed(2)}" font-family="'IBM Plex Sans', 'Inter Tight', 'Instrument Sans', sans-serif" font-weight="600" font-size="${fs.toFixed(2)}" fill="#2b3147">${X(s)}</text>`).join("") + `</svg>`;
   };
 
   // ---------- sharing ----------
