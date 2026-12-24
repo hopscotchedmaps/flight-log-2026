@@ -10,12 +10,12 @@ html.embed { color-scheme: normal; } html.embed body { background: transparent; 
 .frame { position: relative; width: min(100vw - 24px, (100dvh - 24px) * 9 / 16); aspect-ratio: 9 / 16; container-type: inline-size; overflow: hidden; border-radius: 22px; background: var(--ink); outline: none; user-select: none; -webkit-user-select: none; touch-action: manipulation; -webkit-font-smoothing: antialiased; }
 html.embed .frame { width: min(100vw, 100dvh * 9 / 16); }
 .frame:focus-visible { box-shadow: inset 0 0 0 3px #fff; }
-.scene { position: absolute; inset: 0; overflow: hidden; color: var(--fg); background: var(--bg); animation: arrive .8s ease both; }
+.scene { position: absolute; inset: 0; overflow: hidden; color: var(--fg); background: var(--bg); isolation: isolate; animation: arrive .6s ease .22s both; } /* isolation keeps an old scene's title from showing above the new scene */
 @keyframes arrive { from { opacity: 0; transform: scale(1.035); } }
-.under { animation: none; }
+.under { animation: none; pointer-events: none; }
 .bars { position: absolute; z-index: 20; top: 4cqw; left: 7cqw; right: 7cqw; display: flex; gap: 1.2cqw; }
-.bars span { flex: 1; height: .55cqw; border-radius: 9px; background: color-mix(in srgb, var(--fg) 22%, transparent); overflow: hidden; } .bars i { display: block; height: 100%; width: 0; background: var(--fg); }
-.who { position: absolute; z-index: 20; top: 7.4cqw; left: 7cqw; right: 7cqw; display: flex; align-items: center; gap: 2cqw; color: var(--fg); font: 500 3.3cqw/1.2 var(--sans); }
+.bars span { flex: 1; height: .55cqw; border-radius: 9px; background: color-mix(in srgb, var(--fg) 22%, transparent); overflow: hidden; } .bars i { display: block; height: 100%; width: 0; background: var(--fg); transition: background .25s .15s; }
+.who { position: absolute; z-index: 20; top: 7.4cqw; left: 7cqw; right: 7cqw; display: flex; align-items: center; gap: 2cqw; color: var(--fg); transition: color .25s .15s; font: 500 3.3cqw/1.2 var(--sans); }
 .who em { display: none; } .who b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 52cqw; } .who span { opacity: .62; white-space: nowrap; } .who u { margin-left: auto; text-decoration: none; opacity: .7; }
 .tap { position: absolute; z-index: 15; top: 0; bottom: 0; cursor: pointer; } .tap.p { left: 0; width: 32%; } .tap.n { right: 0; width: 68%; } .frame.end .tap { bottom: 34cqw; } /* keeps the last scene's buttons clickable */
 

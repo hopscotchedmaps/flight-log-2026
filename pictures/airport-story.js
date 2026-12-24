@@ -110,7 +110,9 @@ const fitTitle = el => el.querySelectorAll(".ttl, .cover").forEach(x => { const 
 function show(i) {
   i = Math.max(0, Math.min(SC.length - 1, i)); const s = SC[i], old = el, back = i < cur; cur = i; t = 0;
   el = document.createElement("div"); el.className = "scene " + (s.cls || ""); el.style.cssText = `--bg:${s.bg};--fg:${s.fg};--wx:${back ? "12%" : "88%"}`; el.innerHTML = s.draw(); stage.append(el); fitTitle(el);
-  if (old) { [...stage.children].slice(0, -2).forEach(x => x.remove()); old.classList.add("under"); setTimeout(() => old.remove(), 850); }
+  if (old) { [...stage.children].slice(0, -2).forEach(x => x.remove()); old.classList.add("under");
+    // the old scene empties first (its background stays), then the new one fades in: the two are never readable at once
+    [...old.children].forEach(c => c.animate([{ opacity: getComputedStyle(c).opacity }, { opacity: 0 }], { duration: reduce ? 1 : 200, easing: "ease-out", fill: "forwards" })); setTimeout(() => old.remove(), 900); }
   frame.classList.toggle("end", !s.dur); frame.style.setProperty("--bg", s.bg); frame.style.setProperty("--fg", s.fg); $("lab").textContent = s.lab; fills.forEach((f, j) => f.style.width = j < i ? "100%" : "0");
   const again = el.querySelector("#again"); if (again) again.onclick = () => { setPaused(false); show(0); };
   if (reduce) t = 1e5; if (s.tick) s.tick(t, el); if (reduce) t = 0;
