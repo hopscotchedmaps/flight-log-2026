@@ -28,3 +28,14 @@
     return `<span class="logo" style="display:inline-grid;place-items:center;width:${w}px;height:${h}px;border-radius:${Math.round(h * .3)}px;background:#fff;box-shadow:0 0 0 1.5px rgba(0,0,0,.1);flex:none;position:relative;vertical-align:middle;box-sizing:border-box;${extra}"><img src="${LOGO_SRC[code]()}" alt="${code}" style="position:absolute;top:${iy}px;bottom:${iy}px;left:${ix}px;right:${ix}px;width:calc(100% - ${2 * ix}px);height:calc(100% - ${2 * iy}px);object-fit:contain;display:block"></span>`;
   };
 })();
+
+// Map labels for years with many airports: tries spots around each dot and keeps the one that overlaps least.
+// PLACE_LABELS([[x, y], ...], labelWidth, textSize, gap, mapW, mapH) -> [{ x, y, anchor }] (y is the text baseline)
+window.PLACE_LABELS = (pts, w, h, gap, W, H) => { const used = [], cap = h * .74, hit = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
+  return pts.map(([px, py], i) => { let best = null;
+    [1, 2.1, 3.4].forEach((k, ring) => [[1, 0], [-1, 0], [1, -.8], [1, .8], [-1, -.8], [-1, .8], [0, -1], [0, 1]].forEach(([dx, dy], n) => {
+      const anchor = dx > 0 ? "start" : dx < 0 ? "end" : "middle", x = px + dx * gap * (dy ? .8 : 1) * (ring ? 1 + ring * .35 : 1), mid = py + dy * (gap + cap / 2) * k, x0 = anchor === "start" ? x : anchor === "end" ? x - w : x - w / 2, b = [x0 - 2, mid - cap / 2 - 2, x0 + w + 2, mid + cap / 2 + 2];
+      if (ring && !dy) return; const out = Math.max(0, -b[0]) + Math.max(0, b[2] - W) + Math.max(0, -b[1]) + Math.max(0, b[3] - H);
+      const cost = used.reduce((s, u) => s + hit(b, u) * 3, 0) + pts.reduce((s, [qx, qy], j) => s + (j === i ? 0 : hit(b, [qx - gap * .6, qy - gap * .6, qx + gap * .6, qy + gap * .6])), 0) + out * 60 + n * 2 + ring * 30;
+      if (!best || cost < best.cost) best = { cost, b, x, y: mid + cap / 2, anchor }; }));
+    used.push(best.b); return best; }); };

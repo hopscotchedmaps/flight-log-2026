@@ -16,7 +16,7 @@
 
 <meta name="description" content="Add your flights for any year and get an interactive flight log plus a 1080×1920 Instagram Story. No coding needed.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
-<script src="data.js"></script>
+<script src="data.js?v=2"></script>
 <style>
 /* The maker: numbered questions on the left, a live preview (Story picture or interactive log) on the right; stacks on phones. */
 :root { --bg: #eef1f5; --surface: #fff; --ink: #1d2b4a; --muted: #5d6b82; --line: #d9dee6; --amber: #e8a33a; --amber-ink: #8a5a12; --red: #b3202a;
@@ -91,6 +91,7 @@ input[type=date], input[type=time] { min-height: 46px; }
 .ai { border: 1.5px dashed var(--amber); border-radius: 12px; padding: 14px 16px; margin-bottom: 14px; display: grid; gap: 6px; }
 .ai { gap: 12px; }
 .ai-title { font-size: 16px; }
+.intl { margin: 0 0 12px; font-size: 14px; color: var(--muted); } .intl b { color: var(--ink); }
 .safe { background: color-mix(in srgb, #2e8b57 10%, var(--surface)); border: 1px solid color-mix(in srgb, #2e8b57 45%, var(--line)); border-radius: 10px; padding: 12px 14px; font-size: 14px; }
 .safe > b { font-size: 15px; }
 .safe ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; }
@@ -140,6 +141,7 @@ input[type=date], input[type=time] { min-height: 46px; }
 
     <section class="step">
       <h2><span class="n">3</span>Add your flights</h2>
+      <p class="intl">🌍 <b>International trips welcome.</b> <span id="intlN"></span> Use each city's local time.</p>
       <div class="ai">
         <b class="ai-title">Don't remember them all? Let your AI find them.</b>
         <div class="safe" role="note">
@@ -176,8 +178,8 @@ input[type=date], input[type=time] { min-height: 46px; }
       <p class="or">Or add flights one at a time:</p>
       <div class="grid">
         <label class="c2 wide">Date<input type="date" id="fDate"></label>
-        <label class="c2">From<input type="text" id="fFrom" list="airports" placeholder="SEA" autocomplete="off" maxlength="40"></label>
-        <label class="c2">To<input type="text" id="fTo" list="airports" placeholder="SFO" autocomplete="off" maxlength="40"></label>
+        <label class="c2">From<input type="text" id="fFrom" list="airports" placeholder="SEA or Seattle" autocomplete="off" maxlength="40"></label>
+        <label class="c2">To<input type="text" id="fTo" list="airports" placeholder="NRT or Tokyo" autocomplete="off" maxlength="40"></label>
         <label class="c3">Airline<input type="text" id="fAir" list="airlines" placeholder="Delta" autocomplete="off" maxlength="30"></label>
         <label class="c3">Flight number<input type="text" id="fNo" placeholder="e.g. DL 3736" maxlength="10"></label>
         <label class="c3">Departs<input type="time" id="fDep" aria-describedby="timesHint"></label>
@@ -187,7 +189,7 @@ input[type=date], input[type=time] { min-height: 46px; }
       <div class="row"><button class="btn amber" id="add" type="button">Add flight</button><button class="link" id="cancel" type="button" hidden>Cancel editing</button></div>
       <div class="msg" id="msg" role="status"></div>
       <div class="list" id="list"></div>
-      <div class="row"><button class="link" id="sample" type="button">Try it with sample flights</button><button class="link" id="clear" type="button">Start over</button></div>
+      <div class="row"><button class="link" id="sample" type="button">Try it with sample flights</button><button class="link" id="sampleW" type="button">Try a world trip</button><button class="link" id="clear" type="button">Start over</button></div>
       <datalist id="airports"></datalist><datalist id="airlines"></datalist>
     </section>
 
@@ -271,10 +273,16 @@ const STYLES = [
 // restore from a shared link or the last visit
 try { const h = /[?#&]a=([^&#]+)/.exec(location.search + location.hash); const saved = h ? flDecode(decodeURIComponent(h[1])) : JSON.parse(localStorage.getItem("my-flight-log") || "null"); if (saved && Array.isArray(saved.flights)) S = { ...S, ...saved }; } catch (e) {}
 
+$("intlN").textContent = `Pick from ${Math.floor(Object.keys(FL_AIRPORTS).length / 10) * 10}+ airports on six continents, by code or city name.`;
 $("airports").innerHTML = Object.entries(FL_AIRPORTS).map(([c, a]) => `<option value="${c}">${c} · ${a[0]}</option>`).join("");
 $("airlines").innerHTML = Object.keys(FL_AIRLINES).sort().map(n => `<option value="${n}"></option>`).join("");
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-const code = v => { const m = /^\s*([A-Za-z]{3})\b/.exec(v || ""); return m ? m[1].toUpperCase() : ""; };
+const plain = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+// "LHR", "LHR · London" or just a city name ("london", "sao paulo"): cities with several airports use the first one listed
+const MAIN = { london: "LHR", paris: "CDG", tokyo: "HND", "new york": "JFK", chicago: "ORD", washington: "IAD", milan: "MXP", istanbul: "IST", bali: "DPS", shanghai: "PVG", beijing: "PEK", seoul: "ICN", osaka: "KIX", bangkok: "BKK", taipei: "TPE", birmingham: "BHM", "san jose": "SJC", victoria: "YYJ" };
+const code = v => { const m = /^\s*([A-Za-z]{3})(?=\s*(·|-|–|\(|$))/.exec(v || ""), up = m ? m[1].toUpperCase() : ""; if (FL_AIRPORTS[up]) return up;
+  const q = plain(v || ""); if (q.length < 3) return up; if (MAIN[q]) return MAIN[q];
+  const E = Object.entries(FL_AIRPORTS), hit = E.find(([, a]) => plain(a[0].replace(/\(.*\)/, "")) === q) || E.find(([, a]) => plain(a[0]) === q) || (q.length > 3 && E.find(([, a]) => plain(a[0]).startsWith(q) || plain(a[0]).split(" ").includes(q))); return hit ? hit[0] : up || (v || "").trim(); };
 const t12 = s => { if (!s) return ""; const [h, m] = s.split(":").map(Number); return `${(h % 12) || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`; };
 const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 
@@ -315,8 +323,8 @@ function readForm() {
   const known = Object.keys(FL_AIRLINES).find(n => n.toLowerCase() === f.air.toLowerCase()); if (known) f.air = known;
   if (!f.d) return "Pick the date of the flight.";
   if (+f.d.slice(0, 4) !== +S.year) return `That date isn't in ${S.year}. Change the year in step 1, or pick a ${S.year} date.`;
-  if (!FL_AIRPORTS[f.from]) return f.from ? `We don't know the airport "${f.from}" yet. Try a nearby major airport.` : "Enter the airport you flew from (e.g. SEA).";
-  if (!FL_AIRPORTS[f.to]) return f.to ? `We don't know the airport "${f.to}" yet. Try a nearby major airport.` : "Enter the airport you flew to (e.g. SFO).";
+  if (!FL_AIRPORTS[f.from]) return f.from ? `We don't know the airport "${f.from}" yet. Try its 3-letter code, or a nearby major airport.` : "Enter the airport you flew from (e.g. SEA).";
+  if (!FL_AIRPORTS[f.to]) return f.to ? `We don't know the airport "${f.to}" yet. Try its 3-letter code, or a nearby major airport.` : "Enter the airport you flew to (e.g. SFO).";
   if (f.from === f.to) return "From and To are the same airport.";
   if (!f.air) return "Enter the airline (e.g. Delta).";
   if (f.arr && !f.dep) return "Add the departure time too, or leave both times empty.";
@@ -347,7 +355,14 @@ $("list").addEventListener("click", e => {
     $("add").textContent = "Save flight"; $("cancel").hidden = false; drawList(); $("fDate").focus(); }
   if (del != null) { S.flights.splice(+del, 1); if (editing === +del) clearForm(); drawList(); update(); }
 });
-$("sample").onclick = () => { S = { ...JSON.parse(JSON.stringify(SAMPLE)), style: S.style }; $("year").value = S.year; $("name").value = S.name; setDateRange(); clearForm(); drawList(); update(); };
+const WORLD_SAMPLE = { year: 2026, name: "Alex Rivera", flights: [
+  ["2026-02-11","SFO","NRT","ANA","NH 7","11:00","15:20"],["2026-02-20","KIX","TPE","EVA Air","","13:10","15:15"],["2026-02-26","TPE","SFO","STARLUX","","20:00","15:40"],
+  ["2026-05-08","SFO","LHR","British Airways","BA 284","16:50","11:10"],["2026-05-13","LHR","CDG","Air France","","09:30","11:50"],["2026-05-18","CDG","FCO","ITA Airways","","14:05","16:10"],
+  ["2026-05-25","FCO","SFO","United","","10:30","14:05"],["2026-09-02","SFO","MEX","Aeroméxico","","08:15","14:35"],["2026-09-09","MEX","LIM","LATAM","","16:00","23:05"],["2026-09-17","LIM","SFO","Copa Airlines","","07:20","21:10"],
+].map(([d, from, to, air, no, dep, arr]) => ({ d, from, to, air, no, dep, arr })) };
+$("sampleW").onclick = () => loadSample(WORLD_SAMPLE);
+$("sample").onclick = () => loadSample(SAMPLE);
+const loadSample = X => { S = { ...JSON.parse(JSON.stringify(X)), style: S.style }; $("year").value = S.year; $("name").value = S.name; setDateRange(); clearForm(); drawList(); update(); };
 $("clear").onclick = () => { if (S.flights.length && !confirm("Remove all your flights and start over?")) return; S = { year: new Date().getFullYear(), name: "", style: S.style, flights: [] }; $("year").value = S.year; $("name").value = ""; setDateRange(); clearForm(); drawList(); update(); };
 
 
@@ -355,7 +370,7 @@ $("clear").onclick = () => { if (S.flights.length && !confirm("Remove all your f
 const AI_PROMPT = () => `Please find every flight I took or booked in ${S.year}.
 Search my email for airline and travel booking confirmations, check-in and itinerary emails (if you can access my Gmail), and read any booking PDFs or screenshots I upload.
 If you can't access my email, ask me to upload my booking confirmations (PDFs) or screenshots instead.
-Include only flights where I am a passenger. Use the final itinerary when a flight was changed, and leave out cancelled flights.
+Include both domestic and international flights, with every leg of a connecting trip on its own line. Include only flights where I am a passenger. Use the final itinerary when a flight was changed, and leave out cancelled flights.
 Reply with one line per flight and nothing else, in date order, in exactly this format:
 YYYY-MM-DD | FROM | TO | Airline | Flight number | Departure HH:MM | Arrival HH:MM
 FROM and TO are 3-letter airport codes. Times are local 24-hour times; leave a time empty if you don't know it.

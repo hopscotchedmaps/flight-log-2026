@@ -9,8 +9,8 @@
 <script src="../pictures/world-countries.js"></script>
 <script src="../pictures/us-states.js"></script>
 <script>window.LOGO_BASE = "../pictures/logos-official/";</script>
-<script src="../pictures/logos.js?v=2"></script>
-<script src="data.js"></script>
+<script src="../pictures/logos.js?v=3"></script>
+<script src="data.js?v=2"></script>
 <style>
 /* The Dec 20 "Americana" Instagram Story (1080×1920), drawn from anyone's flights: pinned map with one line per flight,
    season-pass ticket, license plate, shield, airport patches, passport stamps and an itemized receipt. */
@@ -392,9 +392,10 @@ window.ready = document.fonts.ready.then(() => {
     o.dy = near && !o.left && near.p[1] < o.p[1] ? 30 : -14;
   });
   const busy = P.length > 5; // many airports: codes only, so labels don't pile up
-  P.forEach(({ c, p: [x, y], left, dy }) => {
+  const spots = busy ? PLACE_LABELS(P.map(o => o.p), T.font === "Unbounded" || T.font === "Silkscreen" ? 78 : 58, T.font ? 28 : 38, 17, W, H) : null;
+  P.forEach(({ c, p: [x, y], left, dy }, i) => {
     svg.append("circle").attr("cx", x).attr("cy", y).attr("r", 10).attr("fill", T.dotFill).attr("stroke", T.dotStroke).attr("stroke-width", 4);
-    const ox = left ? -16 : 16, t = svg.append("text").attr("x", x + ox).attr("y", y + dy).attr("text-anchor", left ? "end" : "start").attr("fill", T.label).attr("paint-order", "stroke").attr("stroke", T.labelHalo).attr("stroke-width", 5);
+    const ox = left ? -16 : 16, t = svg.append("text").attr("x", busy ? spots[i].x : x + ox).attr("y", busy ? spots[i].y : y + dy).attr("text-anchor", busy ? spots[i].anchor : left ? "end" : "start").attr("fill", T.label).attr("paint-order", "stroke").attr("stroke", T.labelHalo).attr("stroke-width", 5);
     const lf = T.font || "Caveat", big = T.font ? (busy ? 28 : 34) : (busy ? 38 : 48);
     t.append("tspan").attr("font-family", lf).attr("font-weight", T.font ? 800 : 700).attr("font-size", big).text(c);
     if (!busy) t.append("tspan").attr("x", x + ox).attr("dy", T.font ? 22 : 26).attr("font-family", lf).attr("font-weight", T.font ? 500 : 400).attr("font-size", T.font ? 18 : 26).text(AP[c].city.replace(/\s*\(.*\)/, ""));
