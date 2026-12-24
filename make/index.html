@@ -16,7 +16,7 @@
 
 <meta name="description" content="Add your flights for any year and get an interactive flight log plus a 1080×1920 Instagram Story. No coding needed.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
-<script src="data.js?v=7"></script>
+<script src="data.js?v=8"></script>
 <style>
 /* The maker: numbered questions on the left, a live preview (Story picture or interactive log) on the right; stacks on phones. */
 :root { --bg: #eef1f5; --surface: #fff; --ink: #1d2b4a; --muted: #5d6b82; --line: #d9dee6; --amber: #e8a33a; --amber-ink: #8a5a12; --red: #b3202a;
@@ -94,6 +94,8 @@ input[type=date], input[type=time] { min-height: 46px; }
 .ai { gap: 12px; }
 .years { display: flex; flex-wrap: wrap; gap: 8px; } .years button { margin-top: 10px; font: 600 14px var(--body); color: var(--ink); background: var(--surface); border: 1.5px solid var(--line); border-radius: 99px; padding: 6px 13px; cursor: pointer; } .years button[aria-pressed=true] { background: var(--ink); color: var(--surface); border-color: var(--ink); } .years small { font-weight: 500; opacity: .7; }
 .ai-title { font-size: 16px; }
+.pick { position: relative; min-width: 0; } .sug { position: absolute; z-index: 30; top: 100%; left: 0; right: 0; min-width: 250px; max-height: 268px; overflow-y: auto; margin-top: 4px; padding: 5px; background: var(--surface); border: 1.5px solid var(--line); border-radius: 12px; box-shadow: 0 14px 34px rgba(20,30,50,.18); } .pick:nth-child(3) .sug { left: auto; width: max(100%, 250px); }
+.sug > div { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; cursor: pointer; font: 500 14px/1.25 var(--body); color: var(--ink); } .sug > div:hover, .sug [aria-selected=true] { background: var(--bg); } .sug small { display: block; font-size: 12px; color: var(--muted); } .sug b { font: 800 19px var(--display); letter-spacing: .02em; }
 .intl { margin: 0 0 12px; font-size: 14px; color: var(--muted); } .intl b { color: var(--ink); }
 .safe { background: color-mix(in srgb, #2e8b57 10%, var(--surface)); border: 1px solid color-mix(in srgb, #2e8b57 45%, var(--line)); border-radius: 10px; padding: 12px 14px; font-size: 14px; }
 .safe > b { font-size: 15px; }
@@ -183,8 +185,8 @@ input[type=date], input[type=time] { min-height: 46px; }
       <p class="or">Or add flights one at a time:</p>
       <div class="grid">
         <label class="c2 wide">Date<input type="date" id="fDate"></label>
-        <label class="c2">From<input type="text" id="fFrom" list="airports" placeholder="SEA or Seattle" autocomplete="off" maxlength="40"></label>
-        <label class="c2">To<input type="text" id="fTo" list="airports" placeholder="NRT or Tokyo" autocomplete="off" maxlength="40"></label>
+        <div class="c2 pick"><label for="fFrom">From<input type="text" id="fFrom" placeholder="City, country or code" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sFrom" maxlength="40"></label><div class="sug" id="sFrom" role="listbox" aria-label="Airports" hidden></div></div>
+        <div class="c2 pick"><label for="fTo">To<input type="text" id="fTo" placeholder="City, country or code" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sTo" maxlength="40"></label><div class="sug" id="sTo" role="listbox" aria-label="Airports" hidden></div></div>
         <label class="c3">Airline<input type="text" id="fAir" list="airlines" placeholder="Delta" autocomplete="off" maxlength="30"></label>
         <label class="c3">Flight number<input type="text" id="fNo" placeholder="e.g. DL 3736" maxlength="10"></label>
         <label class="c2">Departs<input type="text" id="fDep" placeholder="e.g. 9:45 PM" autocomplete="off" maxlength="12" aria-describedby="timesHint"></label>
@@ -195,8 +197,8 @@ input[type=date], input[type=time] { min-height: 46px; }
       <div class="row"><button class="btn amber" id="add" type="button">Add flight</button><button class="link" id="cancel" type="button" hidden>Cancel editing</button></div>
       <div class="msg" id="msg" role="status"></div>
       <div class="list" id="list"></div>
-      <div class="row"><button class="link" id="sample" type="button">Try it with sample flights</button><button class="link" id="sampleW" type="button">Try a world trip</button><button class="link" id="clear" type="button">Start over</button></div>
-      <datalist id="airports"></datalist><datalist id="airlines"></datalist>
+      <div class="row"><button class="link" id="sample" type="button">See an example</button><button class="link" id="clear" type="button">Start over</button></div>
+      <datalist id="airlines"></datalist>
     </section>
 
     <section class="step">
@@ -243,13 +245,6 @@ input[type=date], input[type=time] { min-height: 46px; }
 
 <script>
 const $ = id => document.getElementById(id);
-const SAMPLE = { year: 2026, name: "Rebecca Wu", flights: [
-  ["2026-01-02","SEA","SJC","Southwest","WN 4693","",""],["2026-06-12","SFO","SEA","United","UA 5579","22:59","01:29"],["2026-06-23","SEA","SJC","Alaska","AS 319","15:42","17:53"],
-  ["2026-06-30","SFO","SEA","United","UA 1389","22:59","01:13"],["2026-07-07","SEA","SJC","Delta","DL 3736","08:25","10:50"],["2026-08-14","SFO","DFW","Frontier","F9 2376","00:54","06:30"],
-  ["2026-08-17","DFW","SFO","American","AA 1949","07:10","08:50"],["2026-09-05","SJC","SEA","Delta","","20:53","23:19"],["2026-09-10","SEA","SJC","Delta","","08:25","10:52"],
-  ["2026-11-14","SFO","SEA","Alaska","AS 591","18:48","21:03"],["2026-11-16","SEA","SFO","United","UA 499","07:00","09:19"],["2026-11-23","SJC","SEA","Southwest","WN 2150","06:00","08:30"],
-  ["2026-12-01","SEA","SJC","Delta","DL 3736","08:30","10:53"],["2026-12-19","SJC","SEA","Southwest","WN 3914","21:45","00:05"],
-].map(([d, from, to, air, no, dep, arr]) => ({ d, from, to, air, no, dep, arr })) };
 
 let S = { year: new Date().getFullYear(), name: "", style: "americana", flights: [] }, editing = -1;
 // Story looks: id, name, page background, card color, accent, extras for the mini preview
@@ -279,16 +274,23 @@ const STYLES = [
 // restore from a shared link or the last visit
 try { const h = /[?#&]a=([^&#]+)/.exec(location.search + location.hash); const saved = h ? flDecode(decodeURIComponent(h[1])) : JSON.parse(localStorage.getItem("my-flight-log") || "null"); if (saved && Array.isArray(saved.flights)) S = { ...S, ...saved }; } catch (e) {}
 
-$("intlN").textContent = `Pick from ${Math.floor(Object.keys(FL_AIRPORTS).length / 10) * 10}+ airports on six continents, by code or city name.`;
-$("airports").innerHTML = Object.entries(FL_AIRPORTS).map(([c, a]) => `<option value="${c}">${c} · ${a[0]}</option>`).join("");
+$("intlN").textContent = `Pick from ${Math.floor(Object.keys(FL_AIRPORTS).length / 10) * 10}+ airports on six continents, by city, country or airport code.`;
 $("airlines").innerHTML = Object.keys(FL_AIRLINES).sort().map(n => `<option value="${n}"></option>`).join("");
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const plain = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 // "LHR", "LHR · London" or just a city name ("london", "sao paulo"): cities with several airports use the first one listed
 const MAIN = { london: "LHR", paris: "CDG", tokyo: "HND", "new york": "JFK", chicago: "ORD", washington: "IAD", milan: "MXP", istanbul: "IST", bali: "DPS", shanghai: "PVG", beijing: "PEK", seoul: "ICN", osaka: "KIX", bangkok: "BKK", taipei: "TPE", birmingham: "BHM", "san jose": "SJC", victoria: "YYJ" };
+const ALSO = { usa: "United States", us: "United States", america: "United States", uk: "United Kingdom", england: "United Kingdom", britain: "United Kingdom", "great britain": "United Kingdom", scotland: "United Kingdom", uae: "United Arab Emirates", korea: "South Korea", holland: "Netherlands", turkiye: "Turkey", "czech republic": "Czechia", macao: "Macau", burma: "Myanmar", "cote d ivoire": "Ivory Coast", tahiti: "French Polynesia" };
+const LANDS = [...new Set(Object.values(FL_COUNTRY))], countryNamed = q => ALSO[q] || LANDS.find(n => plain(n) === q) || "";
+// suggestions under From and To: airport code, city or country, in that order
+const suggest = v => { const q = plain(v || ""); if (!q) return []; const alias = ALSO[q], out = [];
+  Object.entries(FL_AIRPORTS).forEach(([c, a]) => { const n = plain(a[0]), land = plain(FL_COUNTRY[c]), s = c.toLowerCase() === q ? 0 : land === q || alias === FL_COUNTRY[c] ? .5 : n.startsWith(q) ? 1 : (q.length > 1 && land.startsWith(q)) ? 2 : q.length > 1 && n.split(" ").some(w => w.startsWith(q)) ? 3 : q.length > 1 && c.toLowerCase().startsWith(q) ? 4 : 9; if (s < 9) out.push([s, c, a[0], FL_COUNTRY[c]]); });
+  return out.sort((x, y) => x[0] - y[0]); };
 const code = v => { const m = /^\s*([A-Za-z]{3})(?=\s*(·|-|–|\(|$))/.exec(v || ""), up = m ? m[1].toUpperCase() : ""; if (FL_AIRPORTS[up]) return up;
   const q = plain(v || ""); if (q.length < 3) return up; if (MAIN[q]) return MAIN[q];
-  const E = Object.entries(FL_AIRPORTS), hit = E.find(([, a]) => plain(a[0].replace(/\(.*\)/, "")) === q) || E.find(([, a]) => plain(a[0]) === q) || (q.length > 3 && E.find(([, a]) => plain(a[0]).startsWith(q) || plain(a[0]).split(" ").includes(q))); return hit ? hit[0] : up || (v || "").trim(); };
+  const E = Object.entries(FL_AIRPORTS), city = E.find(([, a]) => plain(a[0].replace(/\(.*\)/, "")) === q) || E.find(([, a]) => plain(a[0]) === q); if (city) return city[0];
+  const land = countryNamed(q); if (land) { const l = E.filter(([c]) => FL_COUNTRY[c] === land); return l.length === 1 ? l[0][0] : v.trim(); } // several airports: they have to pick one
+  const hit = q.length > 3 && E.find(([, a]) => plain(a[0]).startsWith(q) || plain(a[0]).split(" ").includes(q)); return hit ? hit[0] : up || (v || "").trim(); };
 const t12 = s => { if (!s) return ""; const [h, m] = s.split(":").map(Number); return `${(h % 12) || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`; };
 const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 
@@ -357,8 +359,8 @@ function readForm() {
   const f = { d: $("fDate").value, from: code($("fFrom").value), to: code($("fTo").value), air: $("fAir").value.trim().replace(/\s+/g, " "), no: $("fNo").value.trim().toUpperCase(), dep: typed($("fDep").value), arr: typed($("fArr").value) };
   const known = Object.keys(FL_AIRLINES).find(n => n.toLowerCase() === f.air.toLowerCase()); if (known) f.air = known;
   if (!f.d) return "Pick the date of the flight. If the date looks gray, it isn't set yet.";
-  if (!FL_AIRPORTS[f.from]) return f.from ? `We don't know the airport "${f.from}" yet. Try its 3-letter code, or a nearby major airport.` : "Enter the airport you flew from (e.g. SEA).";
-  if (!FL_AIRPORTS[f.to]) return f.to ? `We don't know the airport "${f.to}" yet. Try its 3-letter code, or a nearby major airport.` : "Enter the airport you flew to (e.g. SFO).";
+  if (!FL_AIRPORTS[f.from]) return countryNamed(plain(f.from)) ? `${countryNamed(plain(f.from))} has several airports. Pick one from the list under "From".` : f.from ? `We don't know the airport "${f.from}" yet. Try its 3-letter code, or a nearby major airport.` : "Enter the airport you flew from (e.g. SEA).";
+  if (!FL_AIRPORTS[f.to]) return countryNamed(plain(f.to)) ? `${countryNamed(plain(f.to))} has several airports. Pick one from the list under "To".` : f.to ? `We don't know the airport "${f.to}" yet. Try its 3-letter code, or a nearby major airport.` : "Enter the airport you flew to (e.g. SFO).";
   if (f.from === f.to) return "From and To are the same airport.";
   if (!f.air) return "Enter the airline (e.g. Delta).";
   if (f.dep === null) return `We couldn't read the departure time "${$("fDep").value}". Try something like 9:45 PM.`;
@@ -376,6 +378,15 @@ $("add").onclick = () => {
   $("msg").className = other ? "msg ok" : "msg"; $("msg").textContent = other ? (+S.year === y ? `Switched to ${y} for this flight.` : `Saved to your ${y} log. Tap ${y} in step 1 to see it.`) : ""; clearForm(); drawList(); update(); $("fFrom").focus();
 };
 $("cancel").onclick = () => { clearForm(); $("msg").textContent = ""; drawList(); };
+// the airport list under From and To: type, then tap a row, or use the arrow keys and Enter
+[["fFrom", "sFrom"], ["fTo", "sTo"]].forEach(([id, list]) => { const inp = $(id), box = $(list); let at = -1;
+  const rows = () => [...box.children], close = () => { box.hidden = true; at = -1; inp.setAttribute("aria-expanded", "false"); inp.removeAttribute("aria-activedescendant"); };
+  const open = () => { const L = suggest(inp.value); if (!L.length || / · /.test(inp.value)) return close(); box.innerHTML = L.map(([, c, n, land], i) => `<div role="option" id="${list}${i}" data-c="${c}"><span>${esc(n)}<small>${esc(land)}</small></span><b>${c}</b></div>`).join(""); box.hidden = false; box.scrollTop = 0; at = -1; inp.setAttribute("aria-expanded", "true"); };
+  const mark = i => { const R = rows(); at = (i + R.length) % R.length; R.forEach((r, k) => r.setAttribute("aria-selected", k === at)); R[at].scrollIntoView({ block: "nearest" }); inp.setAttribute("aria-activedescendant", R[at].id); };
+  const choose = r => { inp.value = `${r.dataset.c} · ${FL_AIRPORTS[r.dataset.c][0]}`; close(); inp.dispatchEvent(new Event("change")); dayPicked = false; landing(); };
+  inp.addEventListener("input", open); inp.addEventListener("focus", () => { if (inp.value) open(); }); inp.addEventListener("blur", () => setTimeout(close, 120));
+  box.addEventListener("pointerdown", e => e.preventDefault()); box.addEventListener("click", e => { const r = e.target.closest("[data-c]"); if (r) choose(r); });
+  inp.addEventListener("keydown", e => { if (box.hidden) return; if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); mark(at < 0 ? (e.key === "ArrowDown" ? 0 : -1) : at + (e.key === "ArrowDown" ? 1 : -1)); } else if (e.key === "Enter") { e.preventDefault(); e.stopImmediatePropagation(); choose(rows()[Math.max(0, at)]); } else if (e.key === "Escape") close(); }); });
 ["fFrom", "fTo", "fAir", "fNo", "fDep", "fArr"].forEach(id => $(id).addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("add").click(); } }));
 function drawList() {
   if (!S.flights.length) { $("list").innerHTML = `<div class="empty">No flights yet. Add your first one above.</div>`; return; }
@@ -393,14 +404,14 @@ $("list").addEventListener("click", e => {
     $("add").textContent = "Save flight"; $("cancel").hidden = false; drawList(); $("fDate").focus(); }
   if (del != null) { S.flights.splice(+del, 1); if (editing === +del) clearForm(); drawList(); update(); }
 });
-const WORLD_SAMPLE = { year: 2026, name: "Alex Rivera", flights: [
+// "See an example": a made-up traveler
+const EXAMPLE = { year: 2026, name: "Alex Rivera", flights: [
   ["2026-02-11","SFO","NRT","ANA","NH 7","11:00","15:20"],["2026-02-20","KIX","TPE","EVA Air","","13:10","15:15"],["2026-02-26","TPE","SFO","STARLUX","","20:00","15:40"],
   ["2026-05-08","SFO","LHR","British Airways","BA 284","16:50","11:10"],["2026-05-13","LHR","CDG","Air France","","09:30","11:50"],["2026-05-18","CDG","FCO","ITA Airways","","14:05","16:10"],
   ["2026-05-25","FCO","SFO","United","","10:30","14:05"],["2026-09-02","SFO","MEX","Aeroméxico","","08:15","14:35"],["2026-09-09","MEX","LIM","LATAM","","16:00","23:05"],["2026-09-17","LIM","SFO","Copa Airlines","","07:20","21:10"],
 ].map(([d, from, to, air, no, dep, arr]) => ({ d, from, to, air, no, dep, arr })) };
-$("sampleW").onclick = () => loadSample(WORLD_SAMPLE);
-$("sample").onclick = () => loadSample(SAMPLE);
-const loadSample = X => { const have = YEARS[X.year] || []; if (have.length && JSON.stringify(have.map(sameFlight)) !== JSON.stringify(SAMPLE.flights.map(sameFlight)) && JSON.stringify(have.map(sameFlight)) !== JSON.stringify(WORLD_SAMPLE.flights.map(sameFlight)) && !confirm(`Replace your ${X.year} flights with this example?`)) return; saveYears(); S = { ...JSON.parse(JSON.stringify(X)), style: S.style }; $("year").value = S.year; $("name").value = S.name; clearForm(); drawList(); update(); };
+$("sample").onclick = () => loadSample(EXAMPLE);
+const loadSample = X => { const have = YEARS[X.year] || []; if (have.length && JSON.stringify(have.map(sameFlight)) !== JSON.stringify(EXAMPLE.flights.map(sameFlight)) && !confirm(`Replace your ${X.year} flights with this example?`)) return; saveYears(); S = { ...JSON.parse(JSON.stringify(X)), style: S.style }; $("year").value = S.year; $("name").value = S.name; clearForm(); drawList(); update(); };
 $("clear").onclick = () => { if (S.flights.length && !confirm(`Remove all your ${S.year} flights and start over?`)) return; S = { ...S, flights: [] }; clearForm(); drawList(); update(); };
 
 

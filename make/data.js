@@ -177,6 +177,43 @@
     "Porter": ["PD", "#1d3557"], "Air Transat": ["TS", "#0093d0"], "Flair": ["F8", "#6cb33f"], "Caribbean Airlines": ["BW", "#6a2c91"],
     "Avelo": ["XP", "#4b2a85"],
   };
+  // which country each airport is in (everything not listed is in the United States)
+  const BY_COUNTRY = {
+    "Albania": "TIA", "Algeria": "ALG", "Argentina": "EZE AEP", "Armenia": "EVN",
+    "Aruba": "AUA", "Australia": "SYD MEL BNE OOL CNS PER ADL CBR HBA DRW", "Austria": "VIE SZG", "Azerbaijan": "GYD",
+    "Bahamas": "NAS", "Bahrain": "BAH", "Bangladesh": "DAC", "Barbados": "BGI",
+    "Belgium": "BRU", "Belize": "BZE", "Bermuda": "BDA", "Bolivia": "LPB",
+    "Brazil": "GRU GIG SDU CGH BSB SSA", "Bulgaria": "SOF", "Cambodia": "KTI SAI PNH", "Canada": "YVR YYC YYZ YUL YEG YOW YHZ YWG YYJ YQB",
+    "Cayman Islands": "GCM", "Chile": "SCL", "China": "PVG PEK CAN SZX SHA PKX CTU TFU CKG XIY HGH NKG XMN TAO WUH KMG SYX", "Colombia": "BOG MDE CTG",
+    "Costa Rica": "LIR SJO", "Croatia": "ZAG SPU DBV", "Cuba": "HAV", "Curaçao": "CUR",
+    "Cyprus": "LCA", "Czechia": "PRG", "Denmark": "CPH", "Dominican Republic": "PUJ SDQ",
+    "Ecuador": "UIO GYE", "Egypt": "CAI HRG LXR", "El Salvador": "SAL", "Estonia": "TLL",
+    "Ethiopia": "ADD", "Fiji": "NAN", "Finland": "HEL RVN", "France": "CDG ORY NCE LYS MRS TLS",
+    "French Polynesia": "PPT", "Georgia": "TBS", "Germany": "FRA MUC BER HAM DUS CGN STR", "Ghana": "ACC",
+    "Greece": "ATH SKG JTR JMK HER", "Guam": "GUM", "Guatemala": "GUA", "Hong Kong": "HKG",
+    "Hungary": "BUD", "Iceland": "KEF", "India": "DEL BOM BLR MAA HYD CCU AMD COK GOI JAI", "Indonesia": "CGK DPS YIA SUB",
+    "Ireland": "DUB SNN", "Israel": "TLV", "Italy": "FCO MXP LIN VCE FLR PSA BLQ NAP CTA PMO", "Ivory Coast": "ABJ",
+    "Jamaica": "MBJ KIN", "Japan": "HND NRT KIX ITM UKB NGO FUK CTS OKA SDJ HIJ KOJ KMQ ISG", "Jordan": "AMM", "Kazakhstan": "ALA",
+    "Kenya": "NBO", "Kuwait": "KWI", "Laos": "LPQ VTE", "Latvia": "RIX",
+    "Lebanon": "BEY", "Lithuania": "VNO", "Luxembourg": "LUX", "Macau": "MFM",
+    "Madagascar": "TNR", "Malaysia": "KUL PEN LGK BKI", "Maldives": "MLE", "Malta": "MLA",
+    "Mauritius": "MRU", "Mexico": "MEX CUN SJD PVR GDL MTY TIJ MID OAX TQO", "Mongolia": "ULN", "Morocco": "CMN RAK",
+    "Myanmar": "RGN", "Namibia": "WDH", "Nepal": "KTM", "Netherlands": "AMS EIN",
+    "New Caledonia": "NOU", "New Zealand": "AKL CHC WLG ZQN", "Nigeria": "LOS ABV", "Northern Mariana Islands": "SPN",
+    "Norway": "OSL BGO TOS", "Oman": "MCT", "Pakistan": "KHI LHE ISB", "Panama": "PTY",
+    "Paraguay": "ASU", "Peru": "LIM CUZ", "Philippines": "MNL CEB CRK MPH", "Poland": "WAW KRK",
+    "Portugal": "LIS OPO FAO PDL", "Puerto Rico": "SJU", "Qatar": "DOH", "Romania": "OTP",
+    "Rwanda": "KGL", "Saudi Arabia": "RUH JED", "Senegal": "DSS", "Serbia": "BEG",
+    "Seychelles": "SEZ", "Singapore": "SIN", "Sint Maarten": "SXM", "Slovenia": "LJU",
+    "South Africa": "JNB CPT DUR", "South Korea": "ICN GMP PUS CJU", "Spain": "MAD BCN AGP SVQ VLC BIO PMI IBZ TFS", "Sri Lanka": "CMB",
+    "Sweden": "ARN GOT", "Switzerland": "ZRH GVA BSL", "Taiwan": "TPE TSA KHH RMQ TNN HUN", "Tanzania": "JRO DAR ZNZ",
+    "Thailand": "BKK DMK HKT CNX USM KBV", "Trinidad and Tobago": "POS", "Tunisia": "TUN", "Turkey": "IST SAW AYT ESB ASR",
+    "US Virgin Islands": "STT", "Uganda": "EBB", "United Arab Emirates": "DXB AUH", "United Kingdom": "LHR LGW STN LTN LCY MAN EDI GLA BHX BRS BFS",
+    "Uruguay": "MVD", "Uzbekistan": "TAS", "Venezuela": "CCS", "Vietnam": "SGN HAN DAD CXR PQC",
+    "Zimbabwe": "VFA",
+  };
+  const COUNTRY = {}; Object.keys(A).forEach(c => COUNTRY[c] = "United States"); Object.entries(BY_COUNTRY).forEach(([n, l]) => l.split(" ").forEach(c => COUNTRY[c] = n));
+  window.FL_COUNTRY = COUNTRY;
   window.FL_AIRPORTS = A;
   window.FL_AIRLINES = L;
 
