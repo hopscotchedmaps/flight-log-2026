@@ -237,13 +237,13 @@
   // flTag("Delta", "#9c6468", { w, h, attrs, edge }) -> an <svg>; long names wrap onto two lines
   const X = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
   window.flTag = (name, color, { w = 160, h = 40, attrs = "", edge = "" } = {}) => {
-    const c = /^#[0-9a-f]{6}$/i.test(color) ? color : "#6b7280", W = 40 * w / h, R = 5, left = 16; // drawn 40 units tall
-    const room = W - left - 8, words = String(name).trim().split(/\s+/), wide = s => [...s].reduce((n, ch) => n + (/[MWmw]/.test(ch) ? .92 : /[A-Z]/.test(ch) ? .7 : /[iljtfr' ]/.test(ch) ? .37 : .62), 0);
+    const c = /^#[0-9a-f]{6}$/i.test(color) ? color : "#6b7280", W = 40 * w / h, R = 5, mid = 7 + (W - 7) / 2; // drawn 40 units tall; the name is centered in the space beside the strip
+    const room = W - 7 - 14, words = String(name).trim().split(/\s+/), wide = s => [...s].reduce((n, ch) => n + (/[MWmw]/.test(ch) ? .92 : /[A-Z]/.test(ch) ? .7 : /[iljtfr' ]/.test(ch) ? .37 : .62), 0);
     let lines = [words.join(" ")], fs = Math.min(19, room / wide(lines[0]));
     for (let i = 1; i < words.length; i++) { const two = [words.slice(0, i).join(" "), words.slice(i).join(" ")], f = Math.min(14.5, room / Math.max(...two.map(wide))); if (f > fs * 1.12) { fs = f; lines = two; } }
     const edgePath = `M${R} 0 H${W - R} Q${W} 0 ${W} ${R} V${40 - R} Q${W} 40 ${W - R} 40 H${R} Q0 40 0 ${40 - R} V${R} Q0 0 ${R} 0 Z`;
     return `<svg class="atag" viewBox="0 0 ${W.toFixed(2)} 40" width="${w}" height="${h}" role="img" aria-label="${X(name)}" ${attrs}><path d="${edgePath}" fill="#fbf7ee" stroke="${edge || "#cfc6b6"}" stroke-width="1"/><path d="M${R} 0 H7 V40 H${R} Q0 40 0 ${40 - R} V${R} Q0 0 ${R} 0 Z" fill="${c}"/>`
-      + lines.map((s, i) => `<text x="${left}" y="${(20 + fs * .35 + (i - (lines.length - 1) / 2) * fs * 1.08).toFixed(2)}" font-family="'IBM Plex Sans', 'Inter Tight', 'Instrument Sans', sans-serif" font-weight="600" font-size="${fs.toFixed(2)}" fill="#2b3147">${X(s)}</text>`).join("") + `</svg>`;
+      + lines.map((s, i) => `<text x="${mid.toFixed(2)}" text-anchor="middle" y="${(20 + fs * .35 + (i - (lines.length - 1) / 2) * fs * 1.08).toFixed(2)}" font-family="'IBM Plex Sans', 'Inter Tight', 'Instrument Sans', sans-serif" font-weight="600" font-size="${fs.toFixed(2)}" fill="#2b3147">${X(s)}</text>`).join("") + `</svg>`;
   };
 
   // ---------- sharing ----------
