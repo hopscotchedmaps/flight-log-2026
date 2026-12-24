@@ -69,7 +69,7 @@ svg#map { display: block; width: 100%; height: auto; border-radius: 8px; }
 .year { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: grid; gap: 10px; align-content: start; }
 .year .yr { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .year .yr b { font: 800 44px/1 var(--display); }
-.year .yr span { font: 500 11px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.year .yr span { text-align: right; font: 500 11px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
 .year .yr span.live { color: var(--up); }
 .year p { margin: 0; color: var(--muted); font-size: 14px; }
 .year .acts { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -122,7 +122,7 @@ footer { font-size: 13px; color: var(--muted); }
     <div class="list" id="list"></div>
   </section>
 
-  <footer>Flights are added, changed or removed automatically when booking, schedule-change or cancellation emails arrive. A flight turns "flown" after it lands. Distances are great-circle miles. No booking codes, prices or card details are ever stored here.</footer>
+  <footer>Flights are added automatically after they land. Upcoming trips are kept private. Distances are great-circle miles. No booking codes, prices or card details are ever stored here.</footer>
 </div>
 
 <script>
@@ -192,11 +192,11 @@ const loadYear = y => new Promise(res => {
     const next = ALL.find(f => f.up);
     const days = next ? Math.round((next.date - today) / 864e5) : 0;
     document.getElementById("board").innerHTML = `
-      <div class="cell"><span class="k">Flights</span><span class="v">${F.length}</span><span class="s">${flown.length} flown · ${up.length} upcoming</span></div>
+      <div class="cell"><span class="k">Flights</span><span class="v">${F.length}</span><span class="s">${flown.length} flown${up.length ? ` · ${up.length} upcoming` : ""}</span></div>
       <div class="cell"><span class="k">Miles</span><span class="v">${fmt(F.reduce((s, f) => s + f.mi, 0))}</span><span class="s">${(F.reduce((s, f) => s + f.mi, 0) / 24901).toFixed(2)}× around the Earth</span></div>
       <div class="cell"><span class="k">Airlines</span><span class="v">${airs.length}</span><span class="s">${airs.slice(0, 3).join(", ")}${airs.length > 3 ? "…" : ""}</span></div>
       <div class="cell"><span class="k">Airports</span><span class="v">${used.length}</span><span class="s">${used.join(" · ")}</span></div>
-      <div class="cell next"><span class="k">Next flight</span><span class="v">${next ? (days <= 0 ? "Today" : days === 1 ? "1 day" : days + " days") : "—"}</span><span class="s">${next ? `${MON[next.date.getMonth()]} ${next.date.getDate()}, ${next.date.getFullYear()} · ${next.from} → ${next.to}` : "Nothing booked yet"}</span></div>`;
+      <div class="cell next"><span class="k">Next flight</span><span class="v">${next ? (days <= 0 ? "Today" : days === 1 ? "1 day" : days + " days") : "—"}</span><span class="s">${next ? `${MON[next.date.getMonth()]} ${next.date.getDate()}, ${next.date.getFullYear()} · ${next.from} → ${next.to}` : "Upcoming trips are private"}</span></div>`;
     drawMap(F, used);
     drawHighlights(F);
     drawYears();
@@ -238,7 +238,7 @@ const loadYear = y => new Promise(res => {
   /* ---------- highlights ---------- */
   function drawHighlights(F) {
     const el = document.getElementById("highlights");
-    if (!F.length) { el.innerHTML = `<div><span class="k">Highlights</span><b>No flights yet</b><span>They appear here as soon as a booking email arrives.</span></div>`; return; }
+    if (!F.length) { el.innerHTML = `<div><span class="k">Highlights</span><b>Upcoming trips are private</b><span>Flights appear here after I land.</span></div>`; return; }
     const count = (arr, key) => { const m = {}; arr.forEach(x => { const k = key(x); m[k] = (m[k] || 0) + 1; }); return Object.entries(m).sort((a, b) => b[1] - a[1]); };
     const route = count(F, f => [f.from, f.to].sort().join(" ⇄ "))[0], air = count(F, f => f.air)[0];
     const home = count(F.flatMap(f => [f.from, f.to]), x => x)[0], long = F.reduce((a, b) => b.mi > a.mi ? b : a);
@@ -259,14 +259,14 @@ const loadYear = y => new Promise(res => {
     const thisYear = new Date().getFullYear();
     document.getElementById("years").innerHTML = LOGS.map(L => {
       const y = L.year, F = ALL.filter(f => f.year === y), mi = F.reduce((s, f) => s + f.mi, 0), up = F.filter(f => f.up).length;
-      const status = !F.length ? "No flights yet" : up ? `${up} upcoming` : y < thisYear || !up ? "Complete" : "";
+      const status = !F.length ? "Upcoming trips are private" : up ? `${up} upcoming` : y < thisYear || y === 2026 ? "Complete" : "In progress";
       const enc = F.length && window.flEncode ? flEncode(answers(y)) : "";
       const is2026 = y === 2026;
       const log = is2026 ? "../" : `../${y}/`, story = is2026 ? "../story.html" : `../make/anim.html?a=${enc}`;
       const pic = is2026 ? `<a class="btn amb" href="../pictures/final/2026-dec20-story.png" download="2026-flights-story.png">Story picture ⬇</a>` : enc ? `<a class="btn amb" href="../make/view.html?a=${enc}#story">Story picture</a>` : "";
       return `<article class="year">
         <div class="yr"><b>${y}</b><span class="${up ? "live" : ""}">${status}</span></div>
-        <p>${F.length} flight${F.length === 1 ? "" : "s"} · ${fmt(mi)} miles · ${new Set(F.map(f => f.air)).size} airline${new Set(F.map(f => f.air)).size === 1 ? "" : "s"}</p>
+        <p>${!F.length ? "Flights appear here after I land" : `${F.length} flight${F.length === 1 ? "" : "s"} · ${fmt(mi)} miles · ${new Set(F.map(f => f.air)).size} airline${new Set(F.map(f => f.air)).size === 1 ? "" : "s"}`}</p>
         <div class="acts"><a class="btn pri" href="${log}">Open ${y} flight log →</a>${pic}${F.length ? `<a class="btn" href="${story}">▶ Animated story</a>` : ""}</div>
       </article>`;
     }).join("");
@@ -275,7 +275,7 @@ const loadYear = y => new Promise(res => {
   /* ---------- timeline ---------- */
   function drawList(F) {
     const el = document.getElementById("list");
-    if (!F.length) { el.innerHTML = `<div class="empty">No flights for this year yet. They appear here as soon as a booking email arrives.</div>`; return; }
+    if (!F.length) { el.innerHTML = `<div class="empty">Upcoming trips are private. Flights appear here after I land.</div>`; return; }
     const byYear = {}; F.forEach(f => (byYear[f.year] = byYear[f.year] || []).push(f));
     el.innerHTML = Object.keys(byYear).sort((a, b) => b - a).map(y => `<div class="ygroup"><h3>${y} · ${byYear[y].length} FLIGHT${byYear[y].length === 1 ? "" : "S"}</h3>${byYear[y].slice().reverse().map(f => `
       <div class="fl"><div class="dt">${MON[f.date.getMonth()].toUpperCase()}<b>${f.date.getDate()}</b></div>${logo(f.air)}

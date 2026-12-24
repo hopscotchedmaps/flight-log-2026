@@ -357,10 +357,10 @@ const usedAirports = [...new Set(FLIGHTS.flatMap(f => [f.from, f.to]))];
     const days = Math.round((next.date - today) / 864e5);
     nextHTML = `<div class="k">Next departure</div><div class="v">${days === 0 ? "Today" : days + (days === 1 ? " day" : " days")}</div><div class="s">${MONTHS[next.date.getMonth()]} ${next.date.getDate()} · ${next.from} → ${next.to}</div>`;
   } else {
-    nextHTML = `<div class="k">Next departure</div><div class="v">—</div><div class="s">${FLIGHTS.length ? `Every ${YEAR} flight is flown` : "No flights booked yet"}</div>`;
+    nextHTML = `<div class="k">Next departure</div><div class="v">—</div><div class="s">${FLIGHTS.length ? `Every ${YEAR} flight is flown` : "Upcoming trips are private"}</div>`;
   }
   document.getElementById("board").innerHTML = `
-    <div class="cell"><div class="k">Flights</div><div class="v">${FLIGHTS.length}</div><div class="s">${flown.length} flown · ${up.length} upcoming</div></div>
+    <div class="cell"><div class="k">Flights</div><div class="v">${FLIGHTS.length}</div><div class="s">${flown.length} flown${up.length ? ` · ${up.length} upcoming` : ""}</div></div>
     <div class="cell"><div class="k">Miles</div><div class="v">${fmt(total)}</div><div class="s">${fmt(flown.reduce((s, f) => s + f.mi, 0))} so far</div></div>
     <div class="cell"><div class="k">Airlines</div><div class="v">${airlines}</div><div class="s">${topAir ? `${topAir[0]} the most (${topAir[1]})` : "—"}</div></div>
     <div class="cell"><div class="k">Airports</div><div class="v">${usedAirports.length}</div><div class="s">${hub ? `${hub[0]} on ${hub[1]} of ${FLIGHTS.length} flights` : "—"}</div></div>
@@ -500,7 +500,7 @@ function renderPilot() {
     <div class="xpl"><span>${fmt(flownMi)} XP (miles flown)</span><span>${nxt ? `${fmt(nxt[1] - flownMi)} to ${nxt[0]}` : "max level"}</span></div>
     <div class="stamps"><b id="stampN">${collected.size}/${FLIGHTS.length}</b><span>stamps collected</span></div>
     <div class="score"><div><strong id="score">0</strong>score</div><div><strong id="achN">0/10</strong>achievements</div></div>
-    ${nextUp ? `<div class="quest"><b>NEXT QUEST</b>${MONTHS[nextUp.date.getMonth()]} ${nextUp.date.getDate()} · ${nextUp.from} → ${nextUp.to} on ${nextUp.air} · in ${Math.round((nextUp.date - today) / 864e5)} days</div>` : `<div class="quest"><b>${FLIGHTS.length ? "SEASON COMPLETE" : "READY FOR TAKEOFF"}</b>${FLIGHTS.length ? `Every ${YEAR} flight is flown.` : "Your first booking will show up here."}</div>`}
+    ${nextUp ? `<div class="quest"><b>NEXT QUEST</b>${MONTHS[nextUp.date.getMonth()]} ${nextUp.date.getDate()} · ${nextUp.from} → ${nextUp.to} on ${nextUp.air} · in ${Math.round((nextUp.date - today) / 864e5)} days</div>` : `<div class="quest"><b>${FLIGHTS.length ? "SEASON COMPLETE" : "READY FOR TAKEOFF"}</b>${FLIGHTS.length ? `Every ${YEAR} flight is flown.` : "Upcoming trips are private. Flights appear here after I land."}</div>`}
     <div class="hint">Tap a flight below to stamp it, or press Play the season on the map.</div>`;
   requestAnimationFrame(() => requestAnimationFrame(() => { const x = document.getElementById("xpbar"); if (x) x.style.width = Math.min(100, pct) + "%"; }));
 }
@@ -602,14 +602,14 @@ document.getElementById("play").addEventListener("click", async e => {
 });
 
 renderPilot(); renderAchs(); renderScore();
-document.getElementById("now").textContent = FLIGHTS.length ? `Replays all ${FLIGHTS.length} flights in order` : "No flights yet this year";
+document.getElementById("now").textContent = FLIGHTS.length ? `Replays all ${FLIGHTS.length} flights in order` : "Flights appear here after I land";
 if (!FLIGHTS.length) { document.getElementById("play").disabled = true;
   document.getElementById("cards").innerHTML = `<p class="meta">Airline cards appear as you book.</p>`;
   document.getElementById("routes").innerHTML = `<p class="meta">Routes earn stars as you fly them.</p>`; }
 
 /* ---------- playful interactions & surprises ---------- */
 const FACTS = (() => {
-  if (!FLIGHTS.length) return ["No flights yet this year. Your first booking will land here."];
+  if (!FLIGHTS.length) return ["Upcoming trips are private. Flights appear here after I land."];
   const c = {}; FLIGHTS.forEach(f => c[f.air] = (c[f.air] || 0) + 1); const top = Object.entries(c).sort((a, b) => b[1] - a[1])[0];
   const rc = {}; FLIGHTS.forEach(f => { const k = [f.from, f.to].sort().join(" ⇄ "); rc[k] = (rc[k] || 0) + 1; }); const tr = Object.entries(rc).sort((a, b) => b[1] - a[1])[0];
   const longest = FLIGHTS.reduce((a, b) => b.mi > a.mi ? b : a), total = FLIGHTS.reduce((s, f) => s + f.mi, 0);
@@ -834,5 +834,5 @@ document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click"
 }));
 try { const saved = localStorage.getItem("flight-filter"); if (saved) { filter = saved; document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x.dataset.f === saved)); } } catch (e) {}
 renderList();
-if (!FLIGHTS.length) document.getElementById("list").innerHTML = `<p class="meta">No flights yet. New bookings from your email show up here automatically.</p>`;
+if (!FLIGHTS.length) document.getElementById("list").innerHTML = `<p class="meta">Upcoming trips are private. Flights appear here after I land.</p>`;
 </script>
