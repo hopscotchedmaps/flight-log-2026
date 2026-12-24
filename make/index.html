@@ -252,23 +252,23 @@ let S = { year: new Date().getFullYear(), name: "", style: "americana", flights:
 // Story looks: id, name, page background, card color, accent, extras for the mini preview
 // (extras: r = corner radius, b = border, pp/rc = passport and receipt color, tk = ticket color, sq = square title bars)
 const STYLES = [
-  ["pop", "Pop!", "radial-gradient(rgba(0,0,0,.14) 1px, transparent 1.4px) 0 0/7px 7px, #ffd60a", "#ffffff", "#ff3d8b", { isNew: 1, r: 0, b: "2px solid #111", sh: "3px 3px 0 #111", pp: "#ff9fc6", tk: "#b9f53d", ink: "#111", map: "#8fe3ff" }],
-  ["bento", "Bento", "#ecedf4", "#ffffff", "#14142b", { isNew: 1, r: 9, pp: "#ffd9c7", rc: "#d5f7e3", tk: "#4b4bff", ink: "#14142b", map: "#dfe7ff" }],
-  ["holo", "Holographic", "radial-gradient(circle at 12% 6%, #ff9fe0 0, transparent 40%), radial-gradient(circle at 92% 14%, #86d0ff 0, transparent 44%), radial-gradient(circle at 8% 52%, #8ff5e0 0, transparent 38%), radial-gradient(circle at 96% 58%, #ffc68f 0, transparent 36%), radial-gradient(circle at 40% 98%, #9a86ff 0, transparent 48%), #d6c3ff", "rgba(255,255,255,.8)", "linear-gradient(90deg, #7a4dff, #ff5fc4)", { isNew: 1, r: 8, b: "1px solid #fff", pp: "rgba(255,255,255,.8)", rc: "rgba(255,255,255,.88)", tk: "#ead9ff", ink: "#2b1c66", map: "#dcebff" }],
-  ["arcade", "Arcade", "linear-gradient(180deg, #3fb4ff 0 25%, #5cc3ff 25% 50%, #7fd2ff 50% 75%, #a5e2ff 75% 92%, #5cc04a 92% 94%, #7a4a2b 94%)", "#ffffff", "#ffd23f", { isNew: 1, r: 0, b: "2px solid #1c1a3d", pp: "#fff3c4", tk: "#ff6b6b", ink: "#ffffff", map: "#b6ec83" }],
-  ["party", "Party", "radial-gradient(circle at 96% 3%, #ff6b4a 0 19%, transparent 19.5%), radial-gradient(circle at 0% 20%, #ffc93c 0 17%, transparent 17.5%), radial-gradient(circle at 100% 54%, #7b5cff 0 13%, transparent 13.5%), radial-gradient(circle at 0% 52%, #15b8a6 0 11%, transparent 11.5%), #fff1de", "#ffffff", "#ff6b4a", { isNew: 1, r: 8, b: "2px solid #fff", pp: "#e6dcff", tk: "#7b5cff", ink: "#2d1b69", map: "#c9f1ee" }],
+  ["pop", "Poster", "#ece4d6", "#ffffff", "#bf5b43", { isNew: 1, r: 0, b: "1.5px solid #26231f", sh: "2px 2px 0 #26231f", pp: "#e6dac7", tk: "#bf5b43", ink: "#26231f", map: "#d9dfdc" }],
+  ["bento", "Bento", "#eeeeea", "#ffffff", "#3a4f58", { isNew: 1, r: 9, pp: "#eadfd3", rc: "#dfe6dd", tk: "#3a4f58", ink: "#26323a", map: "#dbe3e4" }],
+  ["holo", "Pearl", "radial-gradient(circle at 12% 6%, #ecd9e0 0, transparent 40%), radial-gradient(circle at 92% 14%, #d3e0ea 0, transparent 44%), radial-gradient(circle at 8% 52%, #d9e6df 0, transparent 38%), radial-gradient(circle at 96% 58%, #f1e1d3 0, transparent 36%), radial-gradient(circle at 40% 98%, #d5d0e2 0, transparent 48%), #e6e1ea", "rgba(255,255,255,.8)", "linear-gradient(90deg, #7c7690, #a78a9c)", { isNew: 1, r: 8, b: "1px solid #fff", pp: "rgba(255,255,255,.75)", rc: "rgba(255,255,255,.88)", tk: "#efeaf2", ink: "#474357", map: "#e2e9ee" }],
+  ["arcade", "Pixel", "linear-gradient(180deg, #c3cda3 0 25%, #c9d2aa 25% 50%, #cfd8b2 50% 75%, #d6debc 75% 92%, #8b9a6b 92% 94%, #6d7d55 94%)", "#f0f3df", "#55684a", { isNew: 1, r: 0, b: "1.5px solid #2f3b2c", pp: "#e3e8cb", rc: "#f0f3df", tk: "#55684a", ink: "#2f3b2c", map: "#b9c596", inks: ["#2f3b2c", "#55684a", "#6f7f56"] }],
+  ["party", "Paper cut", "radial-gradient(circle at 96% 3%, #c98b72 0 19%, transparent 19.5%), radial-gradient(circle at 0% 20%, #e3cda4 0 17%, transparent 17.5%), radial-gradient(circle at 100% 54%, #6b7f8c 0 13%, transparent 13.5%), radial-gradient(circle at 0% 52%, #a7b59b 0 11%, transparent 11.5%), #f4ecdf", "#ffffff", "#c98b72", { isNew: 1, r: 8, b: "1.5px solid #fff", pp: "#e8e2d6", tk: "#6b7f8c", ink: "#38424a", map: "#dde5e3" }],
   ["americana", "Americana", "repeating-linear-gradient(90deg, rgba(255,255,255,.07) 0 2px, transparent 2px 6px), #5d7896", "#ffffff", "#9e2a2b"],
   ["scrapbook", "Scrapbook", "radial-gradient(rgba(0,0,0,.08) 1px, transparent 1.5px) 0 0/6px 6px, #eceef1", "#ffffff", "#ffd36b"],
   ["night", "Night flight", "radial-gradient(ellipse at 50% 0%, #26396a, #0b1226 70%)", "#1a2539", "#e8a33a"],
-  ["golden", "Golden hour", "linear-gradient(170deg, #f6c08f 0%, #ea8d6b 45%, #8f4a6a 100%)", "#fffaf3", "#fff8ee"],
+  ["golden", "Golden hour", "linear-gradient(170deg, #f1cfae 0%, #dca48a 48%, #96697a 100%)", "#fffaf3", "#fff8ee"],
   ["minimal", "Minimal", "#f6f4ef", "#ffffff", "#1d1d1f"],
   ["coastal", "Coastal", "linear-gradient(180deg, #e3f4f2 0%, #a7d8da 55%, #5aa6b4 100%)", "#fffdf8", "#fff7e8"],
   ["sakura", "Sakura", "linear-gradient(180deg, #fdeaf0 0%, #f6c6d3 100%)", "#fffafb", "#b33a5e"],
-  ["retro", "Retro '70s", "linear-gradient(180deg, #f3e6c8 0 60%, #e8a23a 60% 68%, #d9662b 68% 76%, #a63d2a 76% 84%, #5a2f20 84% 100%)", "#fffaf0", "#d9662b"],
+  ["retro", "Retro '70s", "linear-gradient(180deg, #efe4cc 0 60%, #ddb271 60% 68%, #c98058 68% 76%, #9c5a45 76% 84%, #5d4034 84% 100%)", "#fffaf0", "#c06f49"],
   ["darkroom", "Darkroom", "radial-gradient(ellipse at 50% 30%, #2d2d2d, #0d0d0d 75%)", "#f7f5f0", "#d64933"],
   ["forest", "Forest", "linear-gradient(180deg, #1f3d2f, #2f5a43)", "#fbf8ee", "#e9c46a"],
   ["desert", "Desert", "linear-gradient(180deg, #f3d9b1 0%, #e9b98a 50%, #c97b54 100%)", "#fffaf2", "#5b2e1f"],
-  ["neon", "Neon Tokyo", "radial-gradient(ellipse at 50% 0%, #2c1150, #07060f 70%)", "#140f26", "#ff3fa4"],
+  ["neon", "Tokyo night", "radial-gradient(ellipse at 50% 0%, #3a3350, #1a1826 70%)", "#262338", "#d99bb0"],
   ["lavender", "Lavender", "linear-gradient(160deg, #ece7ff 0%, #d9d1fb 45%, #f7d9ec 100%)", "#ffffff", "#5b48b0"],
   ["gazette", "Gazette", "#efe9dc", "#fbf8f1", "#1a1a1a"],
   ["blueprint", "Blueprint", "linear-gradient(rgba(255,255,255,.12) 1px, transparent 1px) 0 0/10px 10px, linear-gradient(90deg, rgba(255,255,255,.12) 1px, transparent 1px) 0 0/10px 10px, #1d4a85", "#24548f", "#ffffff"],
@@ -302,13 +302,13 @@ function drawStyles() {
   $("styles").innerHTML = STYLES.map(([id, name, wall, card, acc, x = {}]) => {
     const box = (l, tp, w, h, bg, extra = "") => `<i style="left:${l}%;top:${tp}%;width:${w}%;height:${h}%;background:${bg};border-radius:${x.r ?? 3}px;border:${x.b || 0};box-shadow:${x.sh || "0 2px 4px rgba(0,0,0,.15)"};${extra}"></i>`;
     const dark = ["night", "neon", "blueprint"].includes(id), map = x.map || (dark ? "rgba(255,255,255,.1)" : "#d5e2ea"), line = dark ? "#fff" : "#1d2b4a";
-    const inks = ["#6b2fa0", "#b3202a", "#1d6b3a", "#1f4fa3", "#b8641a", "#0e7c86"];
+    const quiet = x.inks || ["#6f5a8c", "#a4524f", "#4f7a5c", "#46618f", "#a9743f", "#3f7c80"], inks = Array.from({ length: 6 }, (_, k) => quiet[k % quiet.length]);
     return `<button class="sty" type="button" role="radio" aria-checked="${(S.style || "americana") === id}" data-style="${id}">
     <span class="sw" style="background:${wall}">
       ${x.ink ? `<i style="left:9%;top:4%;width:44%;height:4%;background:${x.ink};border-radius:${x.r ? 9 : 0}px"></i>` : ""}<i style="left:9%;top:${x.ink ? 10 : 6}%;width:${x.ink ? 34 : 46}%;height:${x.ink ? 4.5 : 6}%;background:${acc};border-radius:${x.r ? 9 : x.ink ? 0 : 3}px"></i>
       ${box(8, 17, 84, 31, card)}
-      <svg viewBox="0 0 84 40" preserveAspectRatio="none" style="position:absolute;left:11%;top:18.7%;width:78%;height:20%"><rect width="84" height="40" rx="${Math.min(4, x.r ?? 2)}" fill="${map}"/><path d="M20 8 Q10 18 18 28 M20 8 Q28 18 18 28" fill="none" stroke="#e3132c" stroke-width="1.6"/><path d="M18 28 Q40 12 66 32" fill="none" stroke="#0078d2" stroke-width="1.6"/><g fill="${line}"><circle cx="20" cy="8" r="2.2"/><circle cx="18" cy="28" r="2.2"/><circle cx="66" cy="32" r="2.2"/></g></svg>
-      <span class="chips">${["#e3132c", "#f5a800", "#1fa0c0"].map(c => `<b style="background:${c}"></b>`).join("")}</span>
+      <svg viewBox="0 0 84 40" preserveAspectRatio="none" style="position:absolute;left:11%;top:18.7%;width:78%;height:20%"><rect width="84" height="40" rx="${Math.min(4, x.r ?? 2)}" fill="${map}"/><path d="M20 8 Q10 18 18 28 M20 8 Q28 18 18 28" fill="none" stroke="${dark ? "#d59a94" : "#b9635b"}" stroke-width="1.5"/><path d="M18 28 Q40 12 66 32" fill="none" stroke="${dark ? "#a3bdd3" : "#5f86ab"}" stroke-width="1.5"/><g fill="${line}"><circle cx="20" cy="8" r="2.2"/><circle cx="18" cy="28" r="2.2"/><circle cx="66" cy="32" r="2.2"/></g></svg>
+      <span class="chips">${["#b9635b", "#d3a95c", "#6f9fae"].map(c => `<b style="background:${c}"></b>`).join("")}</span>
       ${box(6, 52, 50, 42, x.pp || (id === "night" ? "#e6e8ef" : "#e9eef0"))}
       <span class="stamps">${inks.map((c, k) => `<b style="border-color:${c};border-radius:${k % 3 === 1 ? 2 : 50}${k % 3 === 1 ? "px" : "%"};transform:rotate(${x.r === undefined || x.r === 0 ? (k * 47) % 30 - 15 : 0}deg)"></b>`).join("")}</span>
       ${box(60, 54, 34, 40, x.rc || "#fff")}

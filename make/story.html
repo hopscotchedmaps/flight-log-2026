@@ -82,7 +82,7 @@ const THEMES = {
     css: `.mapcard { box-shadow: 0 0 0 2px rgba(255,255,255,.22), 0 18px 40px rgba(0,0,0,.45) !important; }`,
     vars: { wall: "radial-gradient(ellipse at 50% 0%, #26396a, #0b1226 70%)", title: "#ffffff", hl: "#e8a33a", hlInk: "#0b1226", tape1: "rgba(232,163,58,.55)", tape2: "rgba(255,255,255,.28)", pp: "#e6e8ef", rc: "#fbf8f1", card: "#2a3d66", legendInk: "#ffffff", eyeBg: "#e8a33a", eyeInk: "#0b1226" } },
   golden: { ...MAPLIGHT, water: "#d3e3e8", land: "#fbf3e7", land2: "#efe3d1", coast: "#d9c8b0", state: "#e6d8c2", americana: true, contrail: "rgba(255,248,238,.6)", plane: "#fff8ee",
-    vars: { wall: "linear-gradient(170deg, #f6c08f 0%, #ea8d6b 45%, #8f4a6a 100%)", title: "#fff8ee", hl: "#fff8ee", hlInk: "#7a3350", tape1: "rgba(255,248,238,.6)", tape2: "rgba(255,214,170,.7)", pp: "#f7ede4", rc: "#fffaf3", card: "#fffaf3" } },
+    vars: { wall: "linear-gradient(170deg, #f1cfae 0%, #dca48a 48%, #96697a 100%)", title: "#6b3247", hl: "#fff8ee", hlInk: "#7a3350", tape1: "rgba(255,248,238,.6)", tape2: "rgba(255,214,170,.7)", pp: "#f7ede4", rc: "#fffaf3", card: "#fffaf3" } },
   minimal: { ...MAPLIGHT, water: "#e6ebef", land: "#ffffff", land2: "#f2f2ef", coast: "#d3d3ce", state: "#e3e3de", label: "#1d1d1f", contrail: "transparent", plane: "transparent", noTape: true, flat: true,
     font: "Inter Tight",
     css: `h1 { font: 800 88px/1 'Inter Tight'; letter-spacing: -.03em; transform: none; top: 44px; }
@@ -102,7 +102,7 @@ const THEMES = {
     vars: { wall: "linear-gradient(180deg, #fdeaf0 0%, #f6c6d3 100%)", title: "#7a2944", hl: "#ffffff", hlInk: "#b33a5e", tape1: "rgba(255,255,255,.7)", tape2: "rgba(244,160,180,.6)", pp: "#fff5f7", rc: "#fffafb", card: "#fffafb", legendInk: "#5a2236", eyeInk: "#7a2944" } },
   retro: { ...MAPLIGHT, water: "#cfe3df", land: "#fbf3e2", land2: "#efe2c6", coast: "#d8c49f", state: "#e3d2ae", label: "#5a2f20", labelHalo: "rgba(255,250,240,.9)", americana: true, contrail: "rgba(90,47,32,.35)", plane: "#5a2f20",
     css: `h1 { font: 400 80px/1.02 'Shrikhand', cursive; } h1 span { font-family: 'Shrikhand', cursive; font-size: .62em; padding: 10px 20px 6px; }`,
-    vars: { wall: "linear-gradient(180deg, #f3e6c8 0 60%, #e8a23a 60% 68%, #d9662b 68% 76%, #a63d2a 76% 84%, #5a2f20 84% 100%)", title: "#5a2f20", hl: "#d9662b", hlInk: "#fff6e6", tape1: "rgba(232,162,58,.6)", tape2: "rgba(217,102,43,.45)", pp: "#fbf3e2", rc: "#fffaf0", card: "#fffaf0", legendInk: "#5a2f20" } },
+    vars: { wall: "linear-gradient(180deg, #efe4cc 0 60%, #ddb271 60% 68%, #c98058 68% 76%, #9c5a45 76% 84%, #5d4034 84% 100%)", title: "#5a2f20", hl: "#c06f49", hlInk: "#fff6e6", tape1: "rgba(232,162,58,.6)", tape2: "rgba(217,102,43,.45)", pp: "#fbf3e2", rc: "#fffaf0", card: "#fffaf0", legendInk: "#5a2f20" } },
   darkroom: { ...MAPLIGHT, water: "#cfd2d4", land: "#f7f5f0", land2: "#e6e4de", coast: "#b9b6ae", state: "#d6d3cc", label: "#1a1a1a", contrail: "rgba(255,255,255,.3)", plane: "#f2efe8",
     css: `.pg::before, .pg::after { content: ""; position: absolute; top: 0; bottom: 0; width: 22px; z-index: 1; background: repeating-linear-gradient(180deg, transparent 0 16px, rgba(255,255,255,.2) 16px 34px); }
       .pg::before { left: 4px; } .pg::after { right: 4px; }
@@ -112,12 +112,12 @@ const THEMES = {
     vars: { wall: "repeating-linear-gradient(135deg, rgba(255,255,255,.03) 0 3px, transparent 3px 9px), linear-gradient(180deg, #1f3d2f, #2f5a43)", title: "#f3efe2", hl: "#e9c46a", hlInk: "#1f3d2f", tape1: "rgba(233,196,106,.55)", tape2: "rgba(243,239,226,.3)", pp: "#eef0e6", rc: "#fbf8ee", card: "#fbf8ee", eyeBg: "#e9c46a", eyeInk: "#1f3d2f" } },
   desert: { ...MAPLIGHT, water: "#d7e4e2", land: "#fbf1e4", land2: "#efdcc2", coast: "#d9b991", state: "#e8d0b0", label: "#5b2e1f", contrail: "rgba(91,46,31,.3)", plane: "#5b2e1f",
     vars: { wall: "radial-gradient(circle at 18% 12%, rgba(255,236,190,.9) 0 70px, transparent 72px), linear-gradient(180deg, #f3d9b1 0%, #e9b98a 50%, #c97b54 100%)", title: "#5b2e1f", hl: "#5b2e1f", hlInk: "#f8e7cf", tape1: "rgba(255,244,226,.6)", tape2: "rgba(201,123,84,.45)", pp: "#fbf1e4", rc: "#fffaf2", card: "#fffaf2", legendInk: "#5b2e1f" } },
-  neon: { water: "#0f0b20", land: "#241b40", land2: "#1a1430", coast: "rgba(24,240,255,.4)", state: "rgba(255,63,164,.28)", halo: "rgba(7,6,15,.9)", label: "#ffffff", labelHalo: "rgba(7,6,15,.9)", dotFill: "#07060f", dotStroke: "#18f0ff",
-    glow: true, contrail: "rgba(24,240,255,.6)", plane: "#18f0ff",
-    css: `h1 { font: 400 108px/.95 'Bebas Neue', sans-serif; letter-spacing: .03em; text-shadow: 0 0 18px rgba(255,63,164,.7); }
+  neon: { water: "#211f31", land: "#3a3654", land2: "#2f2b45", coast: "rgba(169,198,207,.4)", state: "rgba(217,155,176,.28)", halo: "rgba(7,6,15,.9)", label: "#ffffff", labelHalo: "rgba(7,6,15,.9)", dotFill: "#1a1826", dotStroke: "#a9c6cf",
+    glow: true, contrail: "rgba(169,198,207,.6)", plane: "#a9c6cf",
+    css: `h1 { font: 400 108px/.95 'Bebas Neue', sans-serif; letter-spacing: .03em; text-shadow: 0 0 10px rgba(217,155,176,.7); }
       h1 span { font-family: 'Bebas Neue', sans-serif; font-size: .6em; letter-spacing: .04em; }
-      .mapcard { box-shadow: 0 0 0 2px #ff3fa4, 0 0 44px rgba(255,63,164,.35) !important; }`,
-    vars: { wall: "radial-gradient(ellipse at 50% 0%, #2c1150, #07060f 70%)", title: "#ffffff", hl: "#ff3fa4", hlInk: "#07060f", tape1: "rgba(255,63,164,.45)", tape2: "rgba(24,240,255,.35)", pp: "#ece9f5", rc: "#f7f5fb", card: "#140f26", legendInk: "#ffffff", eyeBg: "#18f0ff", eyeInk: "#07060f" } },
+      .mapcard { box-shadow: 0 0 0 2px #d99bb0, 0 14px 34px rgba(0,0,0,.35) !important; }`,
+    vars: { wall: "radial-gradient(ellipse at 50% 0%, #3a3350, #1a1826 70%)", title: "#ffffff", hl: "#d99bb0", hlInk: "#1a1826", tape1: "rgba(217,155,176,.45)", tape2: "rgba(169,198,207,.35)", pp: "#ece9f5", rc: "#f7f5fb", card: "#262338", legendInk: "#ffffff", eyeBg: "#a9c6cf", eyeInk: "#1a1826" } },
   lavender: { ...MAPLIGHT, water: "#e3e7fb", land: "#ffffff", land2: "#f1eefb", coast: "#cfc6ee", state: "#e2dcf6", label: "#3d2f73", contrail: "rgba(91,72,176,.35)", plane: "#5b48b0",
     vars: { wall: "linear-gradient(160deg, #ece7ff 0%, #d9d1fb 45%, #f7d9ec 100%)", title: "#3d2f73", hl: "#ffffff", hlInk: "#5b48b0", tape1: "rgba(255,255,255,.7)", tape2: "rgba(201,183,255,.6)", pp: "#f7f5ff", rc: "#ffffff", card: "#ffffff", legendInk: "#3d2f73", eyeInk: "#3d2f73" } },
   gazette: { ...MAPLIGHT, water: "#dcd8cc", land: "#fbf8f1", land2: "#ece6d8", coast: "#a9a394", state: "#cfc8b8", label: "#1a1a1a", labelHalo: "rgba(251,248,241,.9)", contrail: "transparent", plane: "transparent", noTape: true, flat: true,
@@ -138,75 +138,75 @@ const THEMES = {
       .mapcard { box-shadow: 0 0 0 2px rgba(255,255,255,.55), 0 18px 34px rgba(0,0,0,.3) !important; }`,
     vars: { wall: "linear-gradient(rgba(255,255,255,.09) 1px, transparent 1px) 0 0/40px 40px, linear-gradient(90deg, rgba(255,255,255,.09) 1px, transparent 1px) 0 0/40px 40px, #1d4a85", title: "#ffffff", hl: "#ffffff", hlInk: "#1d4a85", tape1: "rgba(255,255,255,.35)", tape2: "rgba(255,255,255,.25)", pp: "#eaf1fa", rc: "#f5f8fd", card: "#24548f", legendInk: "#ffffff", eyeBg: "#ffffff", eyeInk: "#1d4a85" } },
   // ---- modern looks: these change shapes and type, not just colors ----
-  pop: { ...MAPLIGHT, water: "#8fe3ff", land: "#ffffff", land2: "#f1f1ee", coast: "#111111", state: "#cfcfcb", label: "#111111", dotFill: "#ffd60a", dotStroke: "#111111", contrail: "transparent", plane: "transparent", noTape: true, font: "Inter Tight",
+  pop: { ...MAPLIGHT, water: "#d9dfdc", land: "#ffffff", land2: "#efeae0", coast: "#8d887e", state: "#dcd6ca", label: "#111111", dotFill: "#f3ede1", dotStroke: "#111111", contrail: "transparent", plane: "transparent", noTape: true, font: "Inter Tight",
     css: `h1 { font: 400 88px/1 'Anton', sans-serif; text-transform: uppercase; letter-spacing: .005em; top: 34px; }
-      h1 span { font: 400 46px/1 'Anton', sans-serif; margin: 12px 0 0 40px; padding: 8px 18px; border: 6px solid #111; border-radius: 0; box-shadow: 9px 9px 0 #111; }
+      h1 span { font: 400 46px/1 'Anton', sans-serif; margin: 12px 0 0 40px; padding: 8px 18px; border: 3px solid #26231f; border-radius: 0; box-shadow: 6px 6px 0 #26231f; }
       h1 small { border-radius: 0; box-shadow: none; }
-      .mapcard { border: 6px solid #111; box-shadow: 14px 14px 0 #111; padding: 12px 12px 0; }
-      .mapcard svg { border: 4px solid #111; border-radius: 0; }
+      .mapcard { border: 3px solid #26231f; box-shadow: 9px 9px 0 #26231f; padding: 12px 12px 0; }
+      .mapcard svg { border: 2px solid #26231f; border-radius: 0; }
       .legend div { font: 800 28px 'Inter Tight'; }
-      .passport, .receipt { border: 6px solid #111; border-radius: 0; box-shadow: 12px 12px 0 #111; }
-      .passport { background: #ff9fc6; } .st { margin-left: -8px; } .receipt { padding: 30px 24px; } .receipt::after { display: none; }
+      .passport, .receipt { border: 3px solid #26231f; border-radius: 0; box-shadow: 9px 9px 0 #26231f; }
+      .passport { background: #e6dac7; } .st { margin-left: -8px; } .receipt { padding: 30px 24px; } .receipt::after { display: none; }
       .passport .hd, .passport .no { color: #111; font-family: 'Inter Tight'; font-weight: 800; }
-      .st { opacity: 1; } .ticket { filter: drop-shadow(9px 9px 0 #111) !important; } .ticket > div { background: #b9f53d !important; border-radius: 0 !important; border-color: #111 !important; } .ticket * { color: #111 !important; }
+      .st { opacity: 1; } .ticket { filter: drop-shadow(6px 6px 0 #26231f) !important; } .ticket > div { background: #bf5b43 !important; border-radius: 0 !important; border-color: #f3ede1 !important; } .ticket * { color: #fbf4e8 !important; } .ticket i { background: #fbf4e8 !important; }
       .shield { display: none; }`,
-    vars: { wall: "radial-gradient(rgba(0,0,0,.13) 4px, transparent 4.6px) 0 0/30px 30px, #ffd60a", title: "#111111", hl: "#ff3d8b", hlInk: "#ffffff", pp: "#ff9fc6", rc: "#ffffff", eyeBg: "#111111", eyeInk: "#ffd60a", legendInk: "#111111" } },
-  bento: { ...MAPLIGHT, water: "#dfe7ff", land: "#ffffff", land2: "#f3f4fa", coast: "#bccaf5", state: "#dde2f2", label: "#14142b", dotStroke: "#4b4bff", contrail: "transparent", plane: "transparent", noTape: true, flat: true, font: "Unbounded",
+    vars: { wall: "#ece4d6", title: "#26231f", hl: "#bf5b43", hlInk: "#fbf4e8", pp: "#e6dac7", rc: "#ffffff", eyeBg: "#26231f", eyeInk: "#f3ede1", legendInk: "#111111" } },
+  bento: { ...MAPLIGHT, water: "#dbe3e4", land: "#ffffff", land2: "#f3f3ef", coast: "#b9c6c7", state: "#dfe2de", label: "#14142b", dotStroke: "#3a4f58", contrail: "transparent", plane: "transparent", noTape: true, flat: true, font: "Unbounded",
     css: `h1 { font: 800 62px/1.05 'Unbounded', sans-serif; letter-spacing: -.04em; transform: none; top: 48px; left: 48px; }
       h1 span { display: block; width: max-content; margin: 12px 0 0; padding: 12px 24px 14px; border-radius: 999px; font: 800 40px/1 'Unbounded', sans-serif; letter-spacing: -.03em; transform: none; }
       h1 small { transform: none; box-shadow: none; margin: 0 0 18px; font-size: 19px; letter-spacing: .1em; }
       .passport .hd, .passport .no { display: none; } .st { margin: -40px 0 0 -10px; } .receipt .logo { background: transparent !important; } .ticket > div:first-child > div:last-child { display: none; }
       .mapcard { border-radius: 44px; top: 276px; } .mapcard svg { border-radius: 30px; } .legend div { font: 500 24px 'Unbounded', sans-serif; }
-      .passport { background: #ffd9c7; border: 0 !important; border-radius: 44px; top: 996px; left: 40px; height: 884px; }
-      .passport .hd, .passport .no { font-family: 'Unbounded'; font-size: 18px; letter-spacing: .1em; color: #a24a24; } .passport .no { bottom: 14px; }
+      .passport { background: #eadfd3; border: 0 !important; border-radius: 44px; top: 996px; left: 40px; height: 884px; }
+      .passport .hd, .passport .no { font-family: 'Unbounded'; font-size: 18px; letter-spacing: .1em; color: #7d6350; } .passport .no { bottom: 14px; }
       .receipt { border-radius: 44px; top: 996px; left: 620px; width: 420px; height: 884px; padding: 34px 24px; } .receipt::after { display: none; }
       .receipt h2 { font: 800 30px/1.1 'Unbounded', sans-serif; letter-spacing: -.02em; }
       .ticket, .st { transform: none !important; } .ticket { filter: none !important; top: 40px !important; left: 690px !important; height: 216px !important; border-radius: 36px; overflow: hidden; }
-      .ticket > div { background: #4b4bff !important; border-color: rgba(255,255,255,.5) !important; border-radius: 0 !important; height: 216px; padding: 22px 18px 20px 26px !important; } .ticket > div + div { padding: 20px 16px !important; } .ticket * { color: #fff !important; } .ticket i { background: #fff !important; }
+      .ticket > div { background: #3a4f58 !important; border-color: rgba(255,255,255,.5) !important; border-radius: 0 !important; height: 216px; padding: 22px 18px 20px 26px !important; } .ticket > div + div { padding: 20px 16px !important; } .ticket * { color: #fff !important; } .ticket i { background: #fff !important; }
       .shield { display: none; }`,
-    vars: { wall: "#ecedf4", title: "#14142b", hl: "#14142b", hlInk: "#ffffff", pp: "#ffd9c7", rc: "#d5f7e3", card: "#ffffff", eyeBg: "#ffffff", eyeInk: "#4b4bff", legendInk: "#14142b" } },
-  holo: { ...MAPLIGHT, water: "#dcebff", land: "#ffffff", land2: "#f3efff", coast: "#bfb4f0", state: "#ddd6fa", label: "#2b1c66", dotStroke: "#7a4dff", contrail: "rgba(255,255,255,.9)", plane: "#ffffff", noTape: true, flat: true, shadow: "0 24px 60px rgba(90,50,180,.28)", font: "Unbounded",
+    vars: { wall: "#eeeeea", title: "#26323a", hl: "#3a4f58", hlInk: "#ffffff", pp: "#eadfd3", rc: "#dfe6dd", card: "#ffffff", eyeBg: "#ffffff", eyeInk: "#3a4f58", legendInk: "#26323a" } },
+  holo: { ...MAPLIGHT, water: "#e2e9ee", land: "#ffffff", land2: "#f5f2f3", coast: "#c5c2cf", state: "#e4e0e6", label: "#474357", dotStroke: "#7c7690", contrail: "rgba(255,255,255,.9)", plane: "#ffffff", noTape: true, flat: true, shadow: "0 24px 60px rgba(80,70,100,.16)", font: "Unbounded",
     css: `h1 { font: 800 62px/1.05 'Unbounded', sans-serif; letter-spacing: -.04em; transform: none; top: 50px; }
-      h1 span { display: block; width: max-content; margin: 14px 0 0; padding: 13px 26px 15px; border-radius: 999px; font: 800 40px/1 'Unbounded', sans-serif; transform: none; background: linear-gradient(90deg, #7a4dff, #ff5fc4 60%, #ffa14d); }
+      h1 span { display: block; width: max-content; margin: 14px 0 0; padding: 13px 26px 15px; border-radius: 999px; font: 800 40px/1 'Unbounded', sans-serif; transform: none; background: linear-gradient(90deg, #7c7690, #a78a9c); }
       h1 small { transform: none; margin: 0 0 18px; font-size: 19px; letter-spacing: .1em; }
       .passport .hd, .passport .no { display: none; } .st { margin: -40px 0 0 -10px; } .receipt .logo { background: transparent !important; }
       .mapcard, .passport, .receipt { border: 3px solid #fff !important; border-radius: 40px; } .st { transform: none !important; }
       .mapcard { background: rgba(255,255,255,.78); padding: 15px 15px 0; } .mapcard svg { border-radius: 28px; } .legend div { font: 500 24px 'Unbounded', sans-serif; }
       .passport { top: 996px; left: 40px; height: 884px; background: linear-gradient(150deg, rgba(255,255,255,.92), rgba(231,246,255,.85) 45%, rgba(255,232,248,.9)); }
-      .passport .hd, .passport .no { font-family: 'Unbounded'; font-size: 18px; letter-spacing: .1em; color: #7a4dff; } .passport .no { bottom: 12px; }
+      .passport .hd, .passport .no { font-family: 'Unbounded'; font-size: 18px; letter-spacing: .1em; color: #7c7690; } .passport .no { bottom: 12px; }
       .receipt { top: 996px; left: 620px; width: 420px; height: 884px; padding: 32px 21px; background: rgba(255,255,255,.88); } .receipt::after { display: none; }
       .receipt h2 { font: 800 30px/1.1 'Unbounded', sans-serif; letter-spacing: -.02em; }
-      .ticket { transform: rotate(4deg) !important; top: 60px !important; left: 694px !important; } .ticket > div { background: linear-gradient(120deg, #d9f8ff, #ead9ff 50%, #ffdcef) !important; } .ticket > div + div { background: #ffdcef !important; }
+      .ticket { transform: rotate(4deg) !important; top: 60px !important; left: 694px !important; } .ticket > div { background: linear-gradient(120deg, #eef3f3, #efeaf2 50%, #f5ebe8) !important; } .ticket > div + div { background: #f5ebe8 !important; }
       .shield { display: none; }`,
-    vars: { wall: "radial-gradient(circle at 12% 6%, #ff9fe0 0, transparent 38%), radial-gradient(circle at 92% 14%, #86d0ff 0, transparent 42%), radial-gradient(circle at 8% 52%, #8ff5e0 0, transparent 36%), radial-gradient(circle at 96% 58%, #ffc68f 0, transparent 34%), radial-gradient(circle at 40% 98%, #9a86ff 0, transparent 46%), #d6c3ff", title: "#2b1c66", hl: "#7a4dff", hlInk: "#ffffff", pp: "#ffffff", rc: "#ffffff", eyeInk: "#7a4dff", legendInk: "#2b1c66" } },
-  arcade: { ...MAPLIGHT, water: "#7fd6ff", land: "#b6ec83", land2: "#97d968", coast: "#3f9440", state: "#8ecf5f", label: "#1c1a3d", dotFill: "#ffd23f", dotStroke: "#1c1a3d", contrail: "transparent", plane: "transparent", noTape: true, flat: true, font: "Silkscreen",
-    deco: () => { const cloud = (x, y, s) => `<svg style="position:absolute;left:${x}px;top:${y}px;width:${s}px" viewBox="0 0 16 7" shape-rendering="crispEdges"><path d="M4 1h3v-1h4v1h2v2h2v3h-15v-3h2v-1h2z" fill="#fff"/></svg>`;
-      const coin = (x, y) => `<svg style="position:absolute;left:${x}px;top:${y}px;width:44px" viewBox="0 0 8 8" shape-rendering="crispEdges"><path d="M2 0h4v1h1v1h1v4h-1v1h-1v1h-4v-1h-1v-1h-1v-4h1v-1h1z" fill="#1c1a3d"/><path d="M2 1h4v1h1v4h-1v1h-4v-1h-1v-4h1z" fill="#ffd23f"/><path d="M3 2h1v4h-1z" fill="#fff"/></svg>`;
-      return cloud(470, 14, 190) + cloud(-50, 226, 200) + cloud(930, 254, 210) + [0, 1, 2].map(i => coin(492 + i * 54, 184)).join("") + `<div style="position:absolute;left:0;right:0;bottom:0;height:120px;background:repeating-linear-gradient(90deg, #7a4a2b 0 40px, #8b5735 40px 80px);border-top:26px solid #5cc04a"></div>`; },
-    css: `h1 { font: 700 60px/1.05 'Silkscreen', monospace; letter-spacing: -.05em; transform: none; top: 44px; left: 44px; text-shadow: 5px 5px 0 #1c1a3d; text-transform: uppercase; }
-      h1 span { display: block; width: max-content; margin: 14px 0 0; padding: 8px 18px 12px; border: 6px solid #1c1a3d; border-radius: 0; font: 700 40px/1 'Silkscreen', monospace; letter-spacing: -.04em; transform: none; text-shadow: none; }
+    vars: { wall: "radial-gradient(circle at 12% 6%, #ecd9e0 0, transparent 40%), radial-gradient(circle at 92% 14%, #d3e0ea 0, transparent 44%), radial-gradient(circle at 8% 52%, #d9e6df 0, transparent 38%), radial-gradient(circle at 96% 58%, #f1e1d3 0, transparent 36%), radial-gradient(circle at 40% 98%, #d5d0e2 0, transparent 48%), #e6e1ea", title: "#474357", hl: "#7c7690", hlInk: "#ffffff", pp: "#ffffff", rc: "#ffffff", eyeInk: "#7c7690", legendInk: "#474357" } },
+  arcade: { ...MAPLIGHT, water: "#dfe5c6", land: "#b9c596", land2: "#a9b685", coast: "#6f7f56", state: "#a3b07f", label: "#2f3b2c", dotFill: "#e9edcf", dotStroke: "#2f3b2c", contrail: "transparent", plane: "transparent", inks: ["#2f3b2c", "#55684a", "#6f7f56"], card: "#f0f3df", noTape: true, flat: true, font: "Silkscreen",
+    deco: () => { const cloud = (x, y, s) => `<svg style="position:absolute;left:${x}px;top:${y}px;width:${s}px" viewBox="0 0 16 7" shape-rendering="crispEdges"><path d="M4 1h3v-1h4v1h2v2h2v3h-15v-3h2v-1h2z" fill="#e6ebd2"/></svg>`;
+      const coin = (x, y) => `<svg style="position:absolute;left:${x}px;top:${y}px;width:44px" viewBox="0 0 8 8" shape-rendering="crispEdges"><path d="M2 0h4v1h1v1h1v4h-1v1h-1v1h-4v-1h-1v-1h-1v-4h1v-1h1z" fill="#2f3b2c"/><path d="M2 1h4v1h1v4h-1v1h-4v-1h-1v-4h1z" fill="#e9edcf"/><path d="M3 2h1v4h-1z" fill="#e6ebd2"/></svg>`;
+      return cloud(470, 14, 190) + cloud(-50, 226, 200) + cloud(930, 254, 210) + [0, 1, 2].map(i => coin(492 + i * 54, 184)).join("") + `<div style="position:absolute;left:0;right:0;bottom:0;height:120px;background:repeating-linear-gradient(90deg, #6d7d55 0 40px, #75865c 40px 80px);border-top:26px solid #8b9a6b"></div>`; },
+    css: `h1 { font: 700 60px/1.05 'Silkscreen', monospace; letter-spacing: -.05em; transform: none; top: 44px; left: 44px; text-shadow: none; text-transform: uppercase; }
+      h1 span { display: block; width: max-content; margin: 14px 0 0; padding: 8px 18px 12px; border: 6px solid #2f3b2c; border-radius: 0; font: 700 40px/1 'Silkscreen', monospace; letter-spacing: -.04em; transform: none; text-shadow: none; }
       h1 small { transform: none; border-radius: 0; box-shadow: none; text-shadow: none; letter-spacing: .12em; margin: 0 0 14px; font: 400 21px/1 'Silkscreen', monospace; }
       .passport .hd, .passport .no { display: none; } .st { margin: -46px 0 0 -12px; } .receipt .logo { background: transparent !important; } .ticket > div:first-child > div:last-child { display: none; }
-      .mapcard, .passport, .receipt { border: 8px solid #1c1a3d !important; border-radius: 0; }
+      .mapcard, .passport, .receipt { border: 8px solid #2f3b2c !important; border-radius: 0; }
       .mapcard { padding: 10px 10px 0; top: 276px; } .mapcard svg { border-radius: 0; } .legend div { font: 700 28px 'Silkscreen', monospace; }
-      .passport { top: 992px; left: 40px; height: 880px; background: #fff3c4; } .passport .hd, .passport .no { font: 700 20px 'Silkscreen', monospace; letter-spacing: .1em; color: #1c1a3d; } .passport .no { bottom: 6px; }
+      .passport { top: 992px; left: 40px; height: 880px; background: #e3e8cb; } .passport .hd, .passport .no { font: 700 20px 'Silkscreen', monospace; letter-spacing: .1em; color: #2f3b2c; } .passport .no { bottom: 6px; }
       .st { opacity: 1; } .st b { font: 700 42px/1.1 'Silkscreen', monospace; letter-spacing: -.04em; } .st small { font: 400 14px/1.25 'Silkscreen', monospace; letter-spacing: 0; }
       .receipt { top: 992px; left: 620px; width: 420px; height: 880px; padding: 28px 16px; } .receipt::after { display: none; } .receipt h2 { font: 700 36px/1 'Silkscreen', monospace; letter-spacing: -.03em; } .receipt .tot { font: 700 27px 'Silkscreen', monospace; }
-      .ticket { transform: none !important; filter: none !important; top: 40px !important; left: 692px !important; width: 348px !important; height: 214px !important; border: 8px solid #1c1a3d; } .ticket > div { background: #ff6b6b !important; border-radius: 0 !important; border-color: #1c1a3d !important; padding: 12px 14px !important; height: 198px; overflow: hidden; } .ticket * { color: #fff !important; } .ticket i { background: #1c1a3d !important; }
+      .ticket { transform: none !important; filter: none !important; top: 40px !important; left: 692px !important; width: 348px !important; height: 214px !important; border: 8px solid #2f3b2c; } .ticket > div { background: #55684a !important; border-radius: 0 !important; border-color: #2f3b2c !important; padding: 12px 14px !important; height: 198px; overflow: hidden; } .ticket * { color: #fff !important; } .ticket i { background: #e9edcf !important; }
       .shield { display: none; }`,
-    vars: { wall: "linear-gradient(180deg, #3fb4ff 0 25%, #5cc3ff 25% 50%, #7fd2ff 50% 75%, #a5e2ff 75%)", title: "#ffffff", hl: "#ffd23f", hlInk: "#1c1a3d", pp: "#fff3c4", rc: "#ffffff", eyeBg: "#1c1a3d", eyeInk: "#7dff9b", legendInk: "#1c1a3d" } },
-  party: { ...MAPLIGHT, water: "#c9f1ee", land: "#ffffff", land2: "#fff3e3", coast: "#8fd8d2", state: "#dfe9e4", label: "#2d1b69", dotFill: "#ff6b4a", dotStroke: "#ffffff", contrail: "transparent", plane: "transparent", noTape: true, font: "Bricolage Grotesque",
-    deco: () => `<svg style="position:absolute;inset:0" width="1080" height="1920" viewBox="0 0 1080 1920"><circle cx="1010" cy="70" r="190" fill="#ff6b4a"/><path d="M-60 180 Q120 60 210 240 T180 520 Q0 600 -60 480Z" fill="#ffc93c"/><path d="M1100 850 Q900 880 930 1060 T1110 1240Z" fill="#7b5cff"/><circle cx="20" cy="1000" r="130" fill="#15b8a6"/><path d="M440 1930 Q470 1760 640 1800 T860 1930Z" fill="#ff8fc7"/>
-      <path d="M560 40 q22 -34 44 0 t44 0 t44 0" fill="none" stroke="#7b5cff" stroke-width="11" stroke-linecap="round"/>${Array.from({ length: 46 }, (_, i) => { const x = (i * 233 + 41) % 1060, y = (i * 421 + 83) % 1900, c = ["#ff6b4a", "#15b8a6", "#7b5cff", "#ffc93c", "#ff8fc7"][i % 5]; return i % 3 ? `<rect x="${x}" y="${y}" width="26" height="10" rx="5" fill="${c}" transform="rotate(${(i * 47) % 180} ${x} ${y})"/>` : `<circle cx="${x}" cy="${y}" r="8" fill="${c}"/>`; }).join("")}</svg>`,
+    vars: { wall: "linear-gradient(180deg, #c3cda3 0 25%, #c9d2aa 25% 50%, #cfd8b2 50% 75%, #d6debc 75%)", title: "#2f3b2c", hl: "#e9edcf", hlInk: "#2f3b2c", pp: "#e3e8cb", rc: "#f0f3df", card: "#f0f3df", eyeBg: "#2f3b2c", eyeInk: "#dfe5c6", legendInk: "#2f3b2c" } },
+  party: { ...MAPLIGHT, water: "#dde5e3", land: "#ffffff", land2: "#f3ede2", coast: "#bac8c4", state: "#e1e3dc", label: "#38424a", dotFill: "#c98b72", dotStroke: "#ffffff", contrail: "transparent", plane: "transparent", noTape: true, font: "Bricolage Grotesque",
+    deco: () => `<svg style="position:absolute;inset:0" width="1080" height="1920" viewBox="0 0 1080 1920"><circle cx="1010" cy="70" r="190" fill="#c98b72"/><path d="M-60 180 Q120 60 210 240 T180 520 Q0 600 -60 480Z" fill="#e3cda4"/><path d="M1100 850 Q900 880 930 1060 T1110 1240Z" fill="#6b7f8c"/><circle cx="20" cy="1000" r="130" fill="#a7b59b"/><path d="M440 1930 Q470 1760 640 1800 T860 1930Z" fill="#d9b8a9"/>
+      ${Array.from({ length: 16 }, (_, i) => { const x = (i * 233 + 41) % 1060, y = (i * 421 + 83) % 1900, c = ["#c98b72", "#a7b59b", "#6b7f8c", "#e3cda4", "#d9b8a9"][i % 5]; return i % 3 ? `<rect x="${x}" y="${y}" width="26" height="10" rx="5" fill="${c}" transform="rotate(${(i * 47) % 180} ${x} ${y})"/>` : `<circle cx="${x}" cy="${y}" r="8" fill="${c}"/>`; }).join("")}</svg>`,
     css: `h1 { font: 800 84px/.95 'Bricolage Grotesque', sans-serif; letter-spacing: -.05em; top: 30px; }
-      h1 span { font: 800 48px/1 'Bricolage Grotesque', sans-serif; letter-spacing: -.04em; margin: 10px 0 0 50px; padding: 8px 24px 12px; border-radius: 999px; border: 7px solid #fff; box-shadow: 0 10px 20px rgba(45,27,105,.2); }
-      .mapcard, .passport, .receipt { border: 10px solid #fff; border-radius: 40px; box-shadow: 0 16px 34px rgba(45,27,105,.24); }
+      h1 span { font: 800 48px/1 'Bricolage Grotesque', sans-serif; letter-spacing: -.04em; margin: 10px 0 0 50px; padding: 8px 24px 12px; border-radius: 999px; border: 7px solid #fff; box-shadow: 0 10px 20px rgba(56,50,40,.2); }
+      .mapcard, .passport, .receipt { border: 10px solid #fff; border-radius: 40px; box-shadow: 0 16px 34px rgba(56,50,40,.24); }
       .mapcard { padding: 8px 8px 0; } .mapcard svg { border-radius: 28px; } .legend div { font: 800 32px 'Bricolage Grotesque', sans-serif; }
-      .passport { background: #e6dcff; } .passport .hd, .passport .no { font: 800 24px 'Bricolage Grotesque', sans-serif; letter-spacing: .08em; color: #7b5cff; } .st { opacity: 1; margin: -4px 0 0 -10px; }
+      .passport { background: #e8e2d6; } .passport .hd, .passport .no { font: 800 24px 'Bricolage Grotesque', sans-serif; letter-spacing: .08em; color: #6b7f8c; } .st { opacity: 1; margin: -4px 0 0 -10px; }
       .receipt { padding: 26px 20px; } .receipt::after { display: none; } .receipt h2 { font: 800 42px/1 'Bricolage Grotesque', sans-serif; letter-spacing: -.03em; }
-      .ticket > div { background: #7b5cff !important; border-color: rgba(255,255,255,.6) !important; } .ticket > div:first-child { border-radius: 30px 0 0 30px !important; padding-left: 26px !important; } .ticket > div + div { border-radius: 0 30px 30px 0 !important; } .ticket * { color: #fff !important; } .ticket i { background: #fff !important; }
+      .ticket > div { background: #6b7f8c !important; border-color: rgba(255,255,255,.6) !important; } .ticket > div:first-child { border-radius: 30px 0 0 30px !important; padding-left: 26px !important; } .ticket > div + div { border-radius: 0 30px 30px 0 !important; } .ticket * { color: #fff !important; } .ticket i { background: #fff !important; }
       .shield { display: none; }`,
-    vars: { wall: "#fff1de", title: "#2d1b69", hl: "#ff6b4a", hlInk: "#ffffff", pp: "#e6dcff", rc: "#ffffff", eyeBg: "#2d1b69", eyeInk: "#ffffff", legendInk: "#2d1b69" } },
+    vars: { wall: "#f4ecdf", title: "#38424a", hl: "#c98b72", hlInk: "#ffffff", pp: "#e8e2d6", rc: "#ffffff", eyeBg: "#38424a", eyeInk: "#ffffff", legendInk: "#38424a" } },
 };
 const T = THEMES[(S && S.style) || "americana"] || THEMES.americana;
 { const pg = document.getElementById("pg").style; Object.entries(T.vars).forEach(([k, v]) => pg.setProperty("--" + k, v)); }
@@ -256,12 +256,12 @@ document.getElementById("legend").innerHTML = counts.slice(0, 6).map(([a, n]) =>
 
 /* ---------- passport stamps (first 14 flights, then the total) ---------- */
 (function () {
-  const inks = ["#6b2fa0", "#b3202a", "#1d6b3a", "#1f4fa3", "#b8641a", "#0e7c86"];
+  const inks = T.inks || ["#6f5a8c", "#a4524f", "#4f7a5c", "#46618f", "#a9743f", "#3f7c80"];
   const items = fl.slice(0, 14).map(f => ({ f })).concat(fl.length ? [{ total: true }] : []);
   document.getElementById("passport").insertAdjacentHTML("beforeend", items.map((it, k) => {
     const col = k % 3, row = Math.floor(k / 3);
     const j = T.flat ? 0 : 1, x = 14 + col * 178 + j * (((k * 37) % 26) - 13), y = 78 + row * 164 + j * (((k * 53) % 30) - 15), rot = j * (((k * 47) % 30) - 15);
-    const ink = it.total ? "#1f4fa3" : inks[k % inks.length], shape = it.total ? 0 : k % 3;
+    const ink = it.total ? inks[inks.length > 3 ? 3 : 0] : inks[k % inks.length], shape = it.total ? 0 : k % 3;
     const box = shape === 0 ? "width:168px;height:168px;border-radius:50%;border:5px double" : shape === 1 ? "width:184px;height:132px;border-radius:8px;border:5px double" : "width:190px;height:136px;border-radius:50%;border:4px solid";
     const body = it.total ? `<small>ENTRIES</small><b>${fl.length}</b><small>${nf(TOTAL)} MI</small>`
       : `<small>ARRIVED</small><b>${it.f.to}</b><small>${MON[it.f.land.getMonth()]} ${it.f.land.getDate()}, ${it.f.land.getFullYear()}</small><small>${it.f.air.toUpperCase().slice(0, 16)}</small>`;
