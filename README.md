@@ -9,7 +9,7 @@
 
 **All my flights:** [all/](all/index.html) gathers every year listed in `years.js` (each year's data is `YEAR/flights.js`), with lifetime totals, a map of every route, a recap card per year and a CSV download. It updates twice a day from booking emails.
 
-**Yearly logs:** 2026 is wrapped up (this page). From January, the [2027 flight log](2027/index.html) fills in automatically from new booking emails; see [automation/README.md](automation/README.md).
+**Yearly logs:** 2026 is wrapped up (this page). From January, the [2027 flight log](2027/index.html) fills in automatically after each flight lands; see [automation/README.md](automation/README.md).
 
 **Make your own:** see the [Flight Log Kit](kit/README.md), a copy-paste prompt plus fill-in template (works from your email too).
 

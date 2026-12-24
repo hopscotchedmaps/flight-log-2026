@@ -5,8 +5,8 @@ A scheduled Claude task checks Gmail every day at 8 AM for flight bookings, chan
 - **2026** is finished and frozen: `index.html`, `story.html` and `pictures/` at the repo root.
 - **2027 onward:** each year has its own folder, `2027/index.html` (the page) and `2027/flights.js` (the data). The page is a copy of `template/flight-log.html`. All content comes from `flights.js`, so the automation only edits data.
 - On the first run of a new year, the task creates that year's folder from the template.
-- Flights flip from "Upcoming" to "Flown" on the page by themselves once they land.
-- Every flight, including upcoming bookings, is published to this public repo.
+- A flight appears on the page after it lands, at the next sync.
+- Only flights that have landed are published. Upcoming bookings are kept in a private file outside this repo.
 
 ## Data format
 

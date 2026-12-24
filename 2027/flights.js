@@ -7,7 +7,7 @@
 //            note = optional short note. Never put confirmation codes, prices or card numbers here.
 window.FLIGHT_LOG = {
   year: 2027,
-  name: "Ting-yun Wu",
+  name: "Rebecca Wu",
   airports: {
     SEA: { city: "Seattle", lat: 47.449, lon: -122.309, tz: 8 },
     SFO: { city: "San Francisco", lat: 37.619, lon: -122.375, tz: 8 },
