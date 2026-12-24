@@ -1,5 +1,5 @@
-// Airline logos. Delta, Southwest, Alaska and Frontier use the SVGs from Wikimedia Commons
-// (saved in logos-official/). United and American are shown as plain text names, not logos.
+// Airline logos. Delta, Southwest, Alaska, Frontier and American use the SVGs from Wikimedia Commons
+// (saved in logos-official/). United is shown as a plain text name, not a logo.
 // Airline names and logos are trademarks of their owners.
 // LOGO_PILL(code, h, w) returns a white rounded badge with the logo fitted inside.
 (function () {
@@ -10,11 +10,11 @@
     WN: () => LOGO_BASE + "WN.svg",
     AS: () => LOGO_BASE + "AS-mark.svg", // official script + AIRLINES line
     F9: () => LOGO_BASE + "F9.svg",
-    AA: () => nameTag("American", "#0078D2", 204), // plain text name
+    AA: () => LOGO_BASE + "AA-word.svg", // official wordmark, no flight symbol
     UA: () => nameTag("United", "#0B2A7A", 146), // plain text name
   };
   // Optical balance: share of the badge each logo may use (width, height). Wide wordmarks get less, Alaska/American more.
-  window.LOGO_FIT = { DL: [.64, .6], UA: [.6, .6], WN: [.64, .6], F9: [.58, .62], AS: [.76, .84], AA: [.7, .6] };
+  window.LOGO_FIT = { DL: [.64, .6], UA: [.6, .6], WN: [.64, .6], F9: [.58, .62], AS: [.76, .84], AA: [.84, .6] };
   // More airlines for the flight log maker: official logos from Wikimedia Commons (public domain),
   // saved as logos-official/<code>.svg. Values are the same width/height shares as above.
   const MORE = {
