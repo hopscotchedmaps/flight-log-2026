@@ -35,3 +35,7 @@ My 2026 flights, pulled from airline and Chase Travel confirmation emails.
 14 flights · 4 airports (SEA, SFO, SJC, DFW) · 6 airlines (Delta, United, Southwest, Alaska, Frontier, American)
 
 Airline logos: Delta, Southwest, Alaska, Frontier and American are the SVGs from Wikimedia Commons (`pictures/logos-official/`). Alaska uses the official script with an "AIRLINES" line set beneath it (`AS-mark.svg`). United is shown as a plain text name (`pictures/logos.js`). Older pictures in `pictures/` may still show earlier drawn versions. Personal project, not affiliated with or endorsed by any airline; airline names and logos are trademarks of their owners. Maps use us-atlas and world-atlas outlines.
+
+## Copyright
+
+© 2026 Rebecca Wu. All rights reserved. This project is public to view, but it is not open source. Please don't copy or republish the design or code without permission. See [LICENSE](LICENSE).
