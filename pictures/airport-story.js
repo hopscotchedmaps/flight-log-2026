@@ -86,7 +86,7 @@ ${boardRows(0)}</div>
   { bg: "linear-gradient(#f4cdb9, #e9ad97)", fg: "#232842", lab: "The end", dur: 0,
     draw: () => `${reduce ? "" : Array.from({ length: 22 }, (_, i) => `<i class="conf" style="left:${(i * 31 + 3) % 100}%;background:${["#f8e3b4", "#d9765a", "#c4bcd9", "#fffaf0", "#9fbccd"][i % 5]};animation-delay:-${(i * .83) % 7}s;animation-duration:${6 + i % 5 * .9}s;scale:${.7 + i % 3 * .3}"></i>`).join("")}
       <div class="ttl up">${UP ? "So far, <i>so good</i>" : "What <i>a year</i>"}</div><div class="pass"><header><span>Boarding pass</span><span>${Y}</span></header><h3 style="font-size:${Math.min(17, 66 / (Math.max(1, who.length) * .47)).toFixed(1)}cqw">${esc(who)}</h3>
-      <dl><div><dt>Miles</dt><dd>${fmt(TOTAL)}</dd></div><div><dt>Flights</dt><dd>${F.length}</dd></div><div><dt>Airlines</dt><dd>${AIRS.length}</dd></div><div><dt>Home base</dt><dd>${PORTS[0][0]}</dd></div><div><dt>Airports</dt><dd>${PORTS.length}</dd></div><div><dt>Red-eyes</dt><dd>${RED}</dd></div></dl><div class="cut"></div><div class="code"></div></div>
+      <dl><div><dt>Miles</dt><dd>${fmt(TOTAL)}</dd></div><div><dt>Flights</dt><dd>${F.length}</dd></div><div><dt>Airlines</dt><dd>${AIRS.length}</dd></div><div><dt>Home base</dt><dd class="city">${esc(city(PORTS[0][0]))}</dd></div><div><dt>Airports</dt><dd>${PORTS.length}</dd></div><div><dt>Red-eyes</dt><dd>${RED}</dd></div></dl><div class="cut"></div><div class="code"></div></div>
       <div class="acts">${window.STORY_LOG ? `<a class="up" style="--d:1.1s" id="toLog" href="${STORY_LOG}">See my flight log</a>` : ""}<div class="row2 up" style="--d:1.3s">${window.STORY_MAKE ? `<a href="${STORY_MAKE}" target="_blank" rel="noopener">Make yours</a>` : ""}<button id="again" type="button">Watch again</button></div></div>` },
 ].filter(s => !s.skip);
 if (!F.length) SC.splice(0, SC.length, { bg: "linear-gradient(#cfdfe8, #f3d9c6)", fg: "#232842", lab: "Ready for takeoff", dur: 0, draw: () => `<div class="ttl up" style="top:74cqw;text-align:center">Ready for <i>takeoff</i></div><div class="cap up" style="--d:.6s;text-align:center">Add a flight to begin</div><svg class="up" style="position:absolute;left:40cqw;top:108cqw;width:20cqw" viewBox="-12 -10 23 20">${plane(1, "#232842")}</svg>` });
@@ -113,7 +113,9 @@ const MAP = F.length && (() => {
 const $ = id => document.getElementById(id), frame = $("frame"), stage = $("stage");
 $("ini").textContent = (first[0] || "✈").toUpperCase(); $("nm").textContent = first.toLowerCase() || "my flights"; $("bars").innerHTML = SC.map(() => "<span><i></i></span>").join("");
 const fills = [...$("bars").querySelectorAll("i")]; let cur = -1, t = 0, last = 0, paused = false, el = null;
-const fitTitle = el => el.querySelectorAll(".ttl, .cover").forEach(x => { const k = x.clientWidth / x.scrollWidth; if (k < 1) x.style.fontSize = parseFloat(getComputedStyle(x).fontSize) * k * .98 + "px"; });
+const fitTitle = el => el.querySelectorAll(".ttl, .cover").forEach(x => { const k = x.clientWidth / x.scrollWidth; if (k < 1) x.style.fontSize = parseFloat(getComputedStyle(x).fontSize) * k * .98 + "px"; }) || el.querySelectorAll(".city").forEach(x => { // long city names shrink a little, then use two lines
+  const k = x.clientWidth / x.scrollWidth; if (!(k < 1)) return; const z = parseFloat(getComputedStyle(x).fontSize); if (k > .68 || !/[\s-]/.test(x.textContent)) { x.style.fontSize = z * k * .98 + "px"; return; }
+  x.classList.add("two"); const k2 = x.clientWidth / x.scrollWidth; if (k2 < 1) x.style.fontSize = parseFloat(getComputedStyle(x).fontSize) * k2 * .98 + "px"; });
 // "See my flight log": inside the flight log page, scroll up to its map; inside the maker, switch to the log preview; on its own, follow the link
 function openLog(e) {
   if (window.self === window.top) return;

@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@500;600&family=DM+Mono:wght@500&display=swap">
-<link rel="stylesheet" href="../pictures/airport-story.css?v=5">
+<link rel="stylesheet" href="../pictures/airport-story.css?v=6">
 </head>
 <body>
 <div class="frame" id="frame" tabindex="0" role="region" aria-label="Animated story of a year of flights. Right arrow or tap the right side for the next scene, left arrow or the left side to go back. Hold, or press space, to pause.">
@@ -31,6 +31,6 @@ try { const h = /[?#&]a=([^&#]+)/.exec(location.search + location.hash); ANS = h
 window.FLIGHT_LOG = buildFlightLog(ANS || { year: new Date().getFullYear(), flights: [] });
 </script>
 <script>window.STORY_TAGS = true; window.STORY_LOG = ANS ? "view.html#a=" + encodeURIComponent(flEncode(ANS)) : ""; window.STORY_MAKE = window.self === window.top ? "./?utm_source=flight-log&utm_campaign=animated-story" : "";</script>
-<script src="../pictures/airport-story.js?v=9"></script>
+<script src="../pictures/airport-story.js?v=10"></script>
 </body>
 </html>
