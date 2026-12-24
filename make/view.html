@@ -302,6 +302,7 @@ footer { font-size: 12px; color: var(--muted); max-width: 70ch; }
       <div class="eyebrow" id="eyebrow">Flight log</div>
       <h1><i id="yr" style="font-style:normal"></i> <span>in the air</span></h1>
     </div>
+    <p class="notice" role="note" style="margin:0;padding:12px 16px;background:var(--surface);border:1px solid var(--line);border-left:5px solid #e8a33a;border-radius:10px;font:400 15px/1.5 var(--body);color:var(--ink);"><b>Personal project. Not affiliated with or endorsed by any airline.</b> Airline names and logos are trademarks of their owners.</p>
     <div class="board" id="board"></div>
     <div class="months" id="months" aria-label="Flights by month"></div>
   </header>
@@ -372,7 +373,6 @@ document.getElementById("eyebrow").textContent = (LOG.name ? LOG.name + " · " :
 document.getElementById("yr").textContent = YEAR;
 document.title = `${YEAR} in the Air`;
 document.getElementById("foot").textContent = LOG.footer || "Compiled automatically from flight confirmation emails. Distances are great-circle miles between airports.";
-document.getElementById("foot").textContent += " Personal project. Not affiliated with or endorsed by any airline. Airline names and logos are trademarks of their owners.";
 document.getElementById("legendAir").innerHTML = Object.keys(AL).map(a => `<span><i style="border-top-color:${LINE[a]}"></i>${a}</span>`).join("");
 const badge = name => logoPill(name, 26, 92, "margin-right:6px");
 const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
