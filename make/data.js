@@ -153,10 +153,10 @@
     Southwest: ["WN", "#F5A800"], United: ["UA", "#0B2A7A"], JetBlue: ["B6", "#0033A0"], Spirit: ["NK", "#b39200"],
     Hawaiian: ["HA", "#6a2c91"], Allegiant: ["G4", "#f7941d"], "Sun Country": ["SY", "#e2581b"], Breeze: ["MX", "#1d9bd7"],
     "Air Canada": ["AC", "#d22630"], WestJet: ["WS", "#00a4a6"], Aeroméxico: ["AM", "#0b2343"], Volaris: ["Y4", "#a12a8b"],
-    "EVA Air": ["BR", "#00703c"], "China Airlines": ["CI", "#b5121b"], STARLUX: ["JX", "#a8874a"], "Japan Airlines": ["JL", "#c8102e"],
+    "EVA Air": ["BR", "#00854a"], "China Airlines": ["CI", "#b5121b"], STARLUX: ["JX", "#bd8450"], "Japan Airlines": ["JL", "#c8102e"],
     ANA: ["NH", "#13448f"], "Korean Air": ["KE", "#1e88c9"], "Cathay Pacific": ["CX", "#006564"], "Singapore Airlines": ["SQ", "#e0901a"],
     Emirates: ["EK", "#d71a21"], "Qatar Airways": ["QR", "#5c0632"], "British Airways": ["BA", "#2a5caa"], Lufthansa: ["LH", "#05164d"],
-    "Air France": ["AF", "#002157"], KLM: ["KL", "#00a1de"], "Turkish Airlines": ["TK", "#c70a0c"], Qantas: ["QF", "#e40000"],
+    "Air France": ["AF", "#d5202a"], KLM: ["KL", "#00a1de"], "Turkish Airlines": ["TK", "#c70a0c"], Qantas: ["QF", "#e40000"],
     "Virgin Atlantic": ["VS", "#c8102e"], "Iberia": ["IB", "#d7192d"], "SWISS": ["LX", "#d0021b"], "Austrian Airlines": ["OS", "#d81e05"],
     "ITA Airways": ["AZ", "#0a5fb4"], "TAP Air Portugal": ["TP", "#1f9d55"], "SAS": ["SK", "#2a3a8f"], "Finnair": ["AY", "#0b1560"],
     "Icelandair": ["FI", "#0d3a7d"], "Aer Lingus": ["EI", "#00857d"], "Ryanair": ["FR", "#0d3692"], "easyJet": ["U2", "#ff6600"],
@@ -172,7 +172,7 @@
     "Scoot": ["TR", "#d9b800"], "Tigerair Taiwan": ["IT", "#f08a00"], "Air China": ["CA", "#c8102e"], "China Eastern": ["MU", "#1d2f7c"],
     "China Southern": ["CZ", "#0086c8"], "Hainan Airlines": ["HU", "#c8102e"], "HK Express": ["UO", "#6a2c91"], "Hong Kong Airlines": ["HX", "#c8102e"],
     "Jetstar": ["JQ", "#ff5115"], "Virgin Australia": ["VA", "#c8102e"], "Air New Zealand": ["NZ", "#1a1a1a"], "Fiji Airways": ["FJ", "#7a4a2b"],
-    "Air Tahiti Nui": ["TN", "#0091b3"], "LATAM": ["LA", "#2a0088"], "Avianca": ["AV", "#d0021b"], "Copa Airlines": ["CM", "#005daa"],
+    "Air Tahiti Nui": ["TN", "#0091b3"], "LATAM": ["LA", "#f0386b"], "Avianca": ["AV", "#d0021b"], "Copa Airlines": ["CM", "#005daa"],
     "Azul": ["AD", "#00539b"], "GOL": ["G3", "#ff7020"], "Aerolíneas Argentinas": ["AR", "#00a3e0"], "Viva": ["VB", "#00a54f"],
     "Porter": ["PD", "#1d3557"], "Air Transat": ["TS", "#0093d0"], "Flair": ["F8", "#6cb33f"], "Caribbean Airlines": ["BW", "#6a2c91"],
     "Avelo": ["XP", "#4b2a85"],
@@ -229,18 +229,30 @@
     const auto = [0, 1, -1, 2].reduce((x, p) => Math.abs(air(p) - usual) < Math.abs(air(x) - usual) - 1 ? p : x, 0), plus = Number.isInteger(f.plus) ? f.plus : auto;
     return { plus, auto, mins: air(plus), usual };
   };
-  // The maker uses dusty versions of the airlines' colors, so a year with many airlines still looks calm
+  // The maker keeps the airlines' own colors, only slightly softened. When two airlines in one log would look alike,
+  // the later one takes the second color of its logo, or a clearly lighter or darker shade of its own color.
   const PLAIN = ["#a4524f", "#46618f", "#a9853f", "#3f7c80", "#4f7a5c", "#6f5a8c", "#7d6a58", "#5c6b73"];
-  const dusty = hex => { const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255), mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn, l0 = (mx + mn) / 2, s0 = d ? d / (1 - Math.abs(2 * l0 - 1)) : 0;
-    const h = !d ? 0 : mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4, s = Math.min(.27, s0 * .36), l = Math.min(.58, Math.max(.4, l0 * .5 + .24)), c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs(h % 2 - 1)), m = l - c / 2;
+  const SECOND = { "Air France": "#002157", LATAM: "#4a2f8a", ANA: "#00a0e0", "Copa Airlines": "#d3a21c", Aeroméxico: "#8a1230", "EVA Air": "#f08a1c", Lufthansa: "#f0ab00", Ryanair: "#e6b800",
+    American: "#c8202f", Delta: "#0b2a5c", Southwest: "#2f4fb5", "Vietnam Airlines": "#c99a3a", "Thai Airways": "#d0a02e", "Turkish Airlines": "#5b6b7c", "Malaysia Airlines": "#1c4f9c", "Air China": "#1c3f8a", "China Eastern": "#d0202e",
+    "Philippine Airlines": "#d8232a", "Singapore Airlines": "#14306b", "Virgin Atlantic": "#5b2a6e", Iberia: "#e8a800", "Garuda Indonesia": "#1f5fa8", IndiGo: "#3f8fd8", Icelandair: "#e0a800", "LOT Polish Airlines": "#6f8fc0" };
+  const shade = (hex, dl = 0) => { const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255), mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn, l0 = (mx + mn) / 2, s0 = d ? d / (1 - Math.abs(2 * l0 - 1)) : 0;
+    const h = !d ? 0 : mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4, l = Math.min(.68, Math.max(.24, Math.min(.56, Math.max(.3, l0 * .72 + .14)) + dl)), s = Math.min(.64, s0 * .8), c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs(h % 2 - 1)), m = l - c / 2;
     return "#" + [[c, x, 0], [x, c, 0], [0, c, x], [0, x, c], [x, 0, c], [c, 0, x]][Math.floor(h) % 6].map(v => Math.round((v + m) * 255).toString(16).padStart(2, "0")).join(""); };
+  const lab = hex => { const [r, g, b] = [1, 3, 5].map(i => { const v = parseInt(hex.slice(i, i + 2), 16) / 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); // OKLab: distances match how different two colors look
+    const l = Math.cbrt(.4122 * r + .5363 * g + .0515 * b), m = Math.cbrt(.2119 * r + .6807 * g + .1074 * b), s = Math.cbrt(.0883 * r + .2817 * g + .63 * b);
+    return [.2105 * l + .7936 * m - .0041 * s, 1.978 * l - 2.4286 * m + .4506 * s, .0259 * l + .7828 * m - .8087 * s]; };
+  const pickColor = (name, used) => {
+    const own = L[name] ? L[name][1] : PLAIN[used.length % PLAIN.length], two = SECOND[name], options = [shade(own), ...(two ? [shade(two)] : []), ...[.14, -.12, .24].map(d => shade(own, d)), ...(two ? [shade(two, -.1), shade(two, .12)] : [])];
+    const gap = c => Math.min(9, ...used.map(u => Math.hypot(...lab(u).map((v, i) => v - lab(c)[i]))));
+    return options.find(c => gap(c) >= .1) || options.reduce((a, c) => gap(c) > gap(a) ? c : a);
+  };
   // answers -> the FLIGHT_LOG object the yearly page reads
   window.buildFlightLog = S => {
     const flights = (S.flights || []).filter(f => A[f.from] && A[f.to] && f.d);
     const airports = {}, airlines = {};
     flights.forEach(f => {
       [f.from, f.to].forEach(c => { const [city, lat, lon, tz, dst] = A[c]; airports[c] = { city, lat, lon, tz, ...(dst === 0 ? { dst: false } : {}) }; });
-      const n = f.air || "Airline"; if (!airlines[n]) airlines[n] = L[n] ? { code: L[n][0], color: dusty(L[n][1]) } : { color: dusty(PLAIN[Object.keys(airlines).length % PLAIN.length]) };
+      const n = f.air || "Airline"; if (!airlines[n]) airlines[n] = { ...(L[n] ? { code: L[n][0] } : {}), color: pickColor(n, Object.values(airlines).map(a => a.color)) };
     });
     // a trip that crosses the Pacific: keep longitudes continuous so the map doesn't wrap the long way round
     // (only when that actually makes the map narrower; a round-the-world year keeps the usual view)
@@ -270,7 +282,7 @@
     return { year, name, style: style || "americana", flights: fl.map(([d, from, to, air, no, dep, arr, plus]) => ({ d, from, to, air, no, dep, arr, ...(Number.isInteger(plus) && Math.abs(plus) < 3 ? { plus } : {}) })) };
   };
 
-  // ---------- airline tags: a small cream ticket with the airline's name and a thin strip in its (dusty) color ----------
+  // ---------- airline tags: a small cream ticket with the airline's name and a thin strip in its color ----------
   // flTag("Delta", "#9c6468", { w, h, attrs, edge }) -> an <svg>; long names wrap onto two lines
   const X = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
   window.flTag = (name, color, { w = 160, h = 40, attrs = "", edge = "" } = {}) => {
