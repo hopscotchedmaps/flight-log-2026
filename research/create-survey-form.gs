@@ -24,7 +24,7 @@ function rebuildSurvey() {
   form.setCollectEmail(false);
   form.setProgressBar(true);
   form.setAllowResponseEdits(false);
-  form.setConfirmationMessage('Thank you! Try the free tool anytime: https://reby0318.github.io/flight-log-2026/make/');
+  form.setConfirmationMessage('Thank you! Try the free tool anytime: https://hopscotchedmaps.github.io/flight-log-2026/make/');
 
   // helpers
   const one = (title, choices, opts = {}) => {
@@ -86,7 +86,7 @@ function rebuildSurvey() {
      'Friends are posting theirs', 'It celebrates someone (partner, family)', 'It takes no effort'], { max: 3 });
 
   // 4. What you'd make
-  section('4 · What you would make', 'Try the free tool first if you like: https://reby0318.github.io/flight-log-2026/make/');
+  section('4 · What you would make', 'Try the free tool first if you like: https://hopscotchedmaps.github.io/flight-log-2026/make/');
   grid('How interested are you in each of these?',
     ['Map of every flight I took', 'Year-recap Story picture', 'Animated story video', 'Phone wallpaper of my routes',
      'Photo dump pinned on a map', 'Travel stats and badges (miles, airports, airlines)', 'Shared map with a partner or friends',

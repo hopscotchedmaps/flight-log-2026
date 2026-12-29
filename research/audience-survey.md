@@ -6,7 +6,7 @@ A short, anonymous survey to learn who wants a flight map / year recap / photo d
 
 - **Tool:** Google Forms (free, anyone can answer, results go to a Google Sheet).
 - **Create it in one run:** see `create-survey-form.gs` and the steps at the bottom.
-- **Live product to link in the survey:** https://reby0318.github.io/flight-log-2026/make/
+- **Live product to link in the survey:** https://hopscotchedmaps.github.io/flight-log-2026/make/
 - **Who to send it to:** Instagram and TikTok followers, friends who travel, long-distance couples, study-abroad and MBA classmates, travel communities (follow each group's rules).
 - **Goal:** about 100 answers before deciding on paid features.
 
@@ -33,7 +33,7 @@ Hi! I'm building **Year in the Air**, a free tool that turns your flights into a
    Instagram Stories · Instagram posts · TikTok · Facebook · Threads · LINE · X · WhatsApp or group chats · I don't share online
 6. **Which of these would you most like to make?** (choose up to 3)
    A map of every flight I took · A year-recap Story picture · An animated story video · A phone wallpaper of my routes · A photo dump placed on a map · Travel stats (miles, airports, airlines)
-7. **Try it first (optional):** https://reby0318.github.io/flight-log-2026/make/
+7. **Try it first (optional):** https://hopscotchedmaps.github.io/flight-log-2026/make/
    **How likely would you be to share what you made?** (scale 0–10)
 
 ## Section 3: Adding your flights
